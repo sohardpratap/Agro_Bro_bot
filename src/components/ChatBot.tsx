@@ -450,7 +450,9 @@ const ChatBot: React.FC = () => {
   const currentConversation = conversations.find(conv => conv.id === currentConversationId);
 
   return (
-    <div className={`flex h-screen ${isFullscreen ? 'fixed inset-0 z-50 bg-white' : ''}`}>
+    <div className={`flex h-screen transition-colors ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${
+      isDarkMode ? 'bg-gray-900' : 'bg-white'
+    }`}>
       {/* Sidebar */}
       <Sidebar
         conversations={conversations}
@@ -463,17 +465,26 @@ const ChatBot: React.FC = () => {
         onExportConversation={exportConversation}
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        isDarkMode={isDarkMode}
       />
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b border-green-100 p-4">
+        <div className={`shadow-sm border-b p-4 transition-colors ${
+          isDarkMode 
+            ? 'bg-gray-800 border-gray-700' 
+            : 'bg-white border-green-100'
+        }`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className="lg:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className={`lg:hidden p-2 rounded-lg transition-colors ${
+                  isDarkMode
+                    ? 'text-gray-300 hover:bg-gray-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -481,8 +492,12 @@ const ChatBot: React.FC = () => {
                 <Leaf className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-green-800">Agro Buddy</h1>
-                <p className="text-sm text-green-600">
+                <h1 className={`text-2xl font-bold ${
+                  isDarkMode ? 'text-green-400' : 'text-green-800'
+                }`}>Agro Buddy</h1>
+                <p className={`text-sm ${
+                  isDarkMode ? 'text-green-300' : 'text-green-600'
+                }`}>
                   {currentConversation?.title || 'Your AI Farming Assistant'}
                 </p>
               </div>
@@ -491,14 +506,22 @@ const ChatBot: React.FC = () => {
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setIsFullscreen(!isFullscreen)}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className={`p-2 rounded-lg transition-colors ${
+                  isDarkMode
+                    ? 'text-gray-300 hover:bg-gray-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
                 title="Toggle Fullscreen"
               >
                 <Maximize2 className="h-5 w-5" />
               </button>
               <button
                 onClick={createNewConversation}
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className={`p-2 rounded-lg transition-colors ${
+                  isDarkMode
+                    ? 'text-gray-300 hover:bg-gray-700'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
                 title="New Conversation"
               >
                 <RotateCcw className="h-5 w-5" />
@@ -508,7 +531,9 @@ const ChatBot: React.FC = () => {
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className={`flex-1 overflow-y-auto p-4 space-y-4 transition-colors ${
+          isDarkMode ? 'bg-gray-900' : 'bg-gradient-to-br from-green-50 to-emerald-100'
+        }`}>
           {messages.map((message) => (
             <MessageBubble 
               key={message.id} 
@@ -519,22 +544,28 @@ const ChatBot: React.FC = () => {
               onRegenerate={handleRegenerateResponse}
               onRate={handleRateMessage}
               onShare={handleShareMessage}
+              isDarkMode={isDarkMode}
             />
           ))}
-          {isTyping && <TypingIndicator />}
+          {isTyping && <TypingIndicator isDarkMode={isDarkMode} />}
           <div ref={messagesEndRef} />
         </div>
 
         {/* Quick Actions */}
-        <QuickActions onQuickAction={handleQuickAction} />
+        <QuickActions onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
 
         {/* Input Area */}
-        <div className="bg-white border-t border-green-100 p-4">
+        <div className={`border-t p-4 transition-colors ${
+          isDarkMode 
+            ? 'bg-gray-800 border-gray-700' 
+            : 'bg-white border-green-100'
+        }`}>
           {showMediaUpload && (
             <MediaUpload
               onFileUpload={handleFileUpload}
               onCameraCapture={handleCameraCapture}
               onClose={() => setShowMediaUpload(false)}
+              isDarkMode={isDarkMode}
             />
           )}
           <form onSubmit={handleSubmit} className="flex space-x-2">
@@ -542,7 +573,11 @@ const ChatBot: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowMediaUpload(!showMediaUpload)}
-              className="bg-gray-100 text-gray-600 px-3 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+              className={`px-3 py-2 rounded-lg transition-colors ${
+                isDarkMode
+                  ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
             >
               <Paperclip className="h-5 w-5" />
             </button>
@@ -554,7 +589,9 @@ const ChatBot: React.FC = () => {
               className={`px-3 py-2 rounded-lg transition-colors ${
                 isRecording 
                   ? 'bg-red-500 text-white hover:bg-red-600' 
-                  : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                  : isDarkMode
+                    ? 'bg-blue-900 text-blue-300 hover:bg-blue-800'
+                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
               }`}
             >
               {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -565,7 +602,11 @@ const ChatBot: React.FC = () => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={isRecording ? "Recording..." : "Ask me anything about farming..."}
-              className="flex-1 px-4 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className={`flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors ${
+                isDarkMode
+                  ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
+                  : 'bg-white border-green-200 text-gray-900 placeholder-gray-500'
+              }`}
               disabled={isRecording}
             />
             <button
@@ -578,7 +619,9 @@ const ChatBot: React.FC = () => {
           </form>
           
           {isRecording && (
-            <div className="mt-2 flex items-center justify-center space-x-2 text-red-600">
+            <div className={`mt-2 flex items-center justify-center space-x-2 ${
+              isDarkMode ? 'text-red-400' : 'text-red-600'
+            }`}>
               <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
               <span className="text-sm">Recording... Click the mic button to stop</span>
             </div>
@@ -595,6 +638,7 @@ const ChatBot: React.FC = () => {
         onExportAllData={exportAllData}
         onImportData={importData}
         onClearAllData={clearAllData}
+        isDarkMode={isDarkMode}
       />
     </div>
   );

@@ -11,6 +11,7 @@ interface MessageBubbleProps {
   onRegenerate: (messageId: string) => void;
   onRate: (messageId: string, rating: 'up' | 'down') => void;
   onShare: (message: Message) => void;
+  isDarkMode: boolean;
 }
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({ 
@@ -20,7 +21,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   onDelete, 
   onRegenerate, 
   onRate, 
-  onShare 
+  onShare,
+  isDarkMode
 }) => {
   const isAI = message.sender === 'ai';
   
@@ -43,7 +45,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         {/* Message Content */}
         <div className={`px-4 py-2 rounded-lg ${
           isAI 
-            ? 'bg-white border border-green-100 text-gray-800' 
+            ? isDarkMode
+              ? 'bg-gray-700 border border-gray-600 text-gray-100'
+              : 'bg-white border border-green-100 text-gray-800'
             : 'bg-green-500 text-white'
         }`}>
           <MessageActions
@@ -54,10 +58,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             onRegenerate={onRegenerate}
             onRate={onRate}
             onShare={onShare}
+            isDarkMode={isDarkMode}
           />
           <div className={`text-xs mt-1 ${
             isAI ? 'text-gray-500' : 'text-green-100'
-          }`}>
+              ? isDarkMode 
+                ? 'text-gray-400' 
+                : 'text-gray-500'
             {message.timestamp.toLocaleTimeString([], { 
               hour: '2-digit', 
               minute: '2-digit' 

@@ -10,7 +10,9 @@ import {
   Calendar,
   Archive,
   Star,
-  Filter
+  Filter,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Conversation } from '../types/chat';
 
@@ -99,24 +101,24 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   if (isCollapsed) {
     return (
-      <div className={`w-16 border-r flex flex-col items-center py-4 space-y-4 transition-colors ${
+      <div className={`w-16 border-r flex flex-col items-center py-4 space-y-4 transition-all duration-300 ${
         isDarkMode 
-          ? 'bg-gray-800 border-gray-700' 
-          : 'bg-white border-green-100'
+          ? 'bg-slate-800 border-slate-700 shadow-xl' 
+          : 'bg-white border-gray-200 shadow-lg'
       }`}>
         <button
           onClick={onNewConversation}
-          className="p-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+          className="p-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
           title="New Conversation"
         >
           <Plus className="h-5 w-5" />
         </button>
         <button
           onClick={onToggleSettings}
-          className={`p-3 rounded-lg transition-colors ${
+          className={`p-3 rounded-xl transition-all duration-200 ${
             isDarkMode
-              ? 'text-gray-300 hover:bg-gray-700'
-              : 'text-gray-600 hover:bg-gray-100'
+              ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
           title="Settings"
         >
@@ -124,85 +126,89 @@ const Sidebar: React.FC<SidebarProps> = ({
         </button>
         <button
           onClick={onToggleCollapse}
-          className={`p-3 rounded-lg transition-colors ${
+          className={`p-3 rounded-xl transition-all duration-200 ${
             isDarkMode
-              ? 'text-gray-300 hover:bg-gray-700'
-              : 'text-gray-600 hover:bg-gray-100'
+              ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
           title="Expand Sidebar"
         >
-          <MessageSquare className="h-5 w-5" />
+          <ChevronRight className="h-5 w-5" />
         </button>
       </div>
     );
   }
 
   return (
-    <div className={`w-80 border-r flex flex-col h-full transition-colors ${
+    <div className={`w-80 border-r flex flex-col h-full transition-all duration-300 ${
       isDarkMode 
-        ? 'bg-gray-800 border-gray-700' 
-        : 'bg-white border-green-100'
+        ? 'bg-slate-800 border-slate-700 shadow-xl' 
+        : 'bg-white border-gray-200 shadow-lg'
     }`}>
       {/* Header */}
       <div className={`p-4 border-b ${
-        isDarkMode ? 'border-gray-700' : 'border-green-100'
+        isDarkMode ? 'border-slate-700' : 'border-gray-200'
       }`}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className={`text-lg font-semibold ${
-            isDarkMode ? 'text-green-400' : 'text-green-800'
-          }`}>Conversations</h2>
+          <h2 className={`text-lg font-semibold bg-gradient-to-r bg-clip-text text-transparent ${
+            isDarkMode 
+              ? 'from-emerald-400 to-green-400' 
+              : 'from-emerald-600 to-green-600'
+          }`}>
+            Conversations
+          </h2>
           <button
             onClick={onToggleCollapse}
-            className={`p-1 transition-colors ${
+            className={`p-1.5 rounded-lg transition-all duration-200 ${
               isDarkMode
-                ? 'text-gray-500 hover:text-gray-300'
-                : 'text-gray-400 hover:text-gray-600'
+                ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-700'
+                : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
             }`}
           >
-            <MessageSquare className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
         </div>
         
         <button
           onClick={onNewConversation}
-          className="w-full flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+          className="w-full flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
         >
           <Plus className="h-4 w-4" />
-          <span>New Conversation</span>
+          <span className="font-medium">New Conversation</span>
         </button>
       </div>
 
       {/* Search and Filter */}
       <div className="p-4 space-y-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
+            isDarkMode ? 'text-slate-400' : 'text-gray-400'
+          }`} />
           <input
             type="text"
             placeholder="Search conversations..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors ${
+            className={`w-full pl-10 pr-4 py-2.5 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 ${
               isDarkMode
-                ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500'
+                ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400 shadow-inner'
+                : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-500 shadow-sm'
             }`}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
           />
         </div>
         
         <div className="flex items-center space-x-2">
           <Filter className={`h-4 w-4 ${
-            isDarkMode ? 'text-gray-500' : 'text-gray-400'
+            isDarkMode ? 'text-slate-500' : 'text-gray-400'
           }`} />
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as any)}
-            className={`flex-1 px-3 py-1 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition-colors ${
+            className={`flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all duration-200 ${
               isDarkMode
-                ? 'bg-gray-700 border-gray-600 text-white'
+                ? 'bg-slate-700 border-slate-600 text-white'
                 : 'bg-white border-gray-200 text-gray-900'
             }`}
-            className="flex-1 px-3 py-1 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             <option value="all">All Time</option>
             <option value="today">Today</option>
@@ -215,40 +221,41 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Conversations List */}
       <div className="flex-1 overflow-y-auto">
         {filteredConversations.length === 0 ? (
-          <div className={`p-4 text-center ${
-            isDarkMode ? 'text-gray-400' : 'text-gray-500'
+          <div className={`p-6 text-center ${
+            isDarkMode ? 'text-slate-400' : 'text-gray-500'
           }`}>
-            <MessageSquare className={`h-8 w-8 mx-auto mb-2 ${
-              isDarkMode ? 'text-gray-600' : 'text-gray-300'
+            <MessageSquare className={`h-12 w-12 mx-auto mb-3 ${
+              isDarkMode ? 'text-slate-600' : 'text-gray-300'
             }`} />
-            <p className="text-sm">No conversations found</p>
+            <p className="text-sm font-medium">No conversations found</p>
+            <p className="text-xs mt-1">Start a new conversation to get started</p>
           </div>
         ) : (
-          <div className="space-y-1 p-2">
+          <div className="space-y-2 p-2">
             {filteredConversations.map((conversation) => (
               <div
                 key={conversation.id}
-                className={`group relative p-3 rounded-lg cursor-pointer transition-colors ${
+                className={`group relative p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                   currentConversationId === conversation.id
                     ? isDarkMode
-                      ? 'bg-green-900 border border-green-700'
-                      : 'bg-green-50 border border-green-200'
+                      ? 'bg-gradient-to-r from-emerald-900/50 to-green-900/50 border border-emerald-700/50 shadow-lg'
+                      : 'bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 shadow-md'
                     : isDarkMode
-                      ? 'hover:bg-gray-700'
-                      : 'hover:bg-gray-50'
+                      ? 'hover:bg-slate-700/50 hover:shadow-lg'
+                      : 'hover:bg-gray-50 hover:shadow-md'
                 }`}
                 onClick={() => onSelectConversation(conversation.id)}
               >
                 {editingId === conversation.id ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <input
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className={`w-full px-2 py-1 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-green-500 transition-colors ${
+                      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all duration-200 ${
                         isDarkMode
-                          ? 'bg-gray-600 border-green-600 text-white'
-                          : 'bg-white border-green-300 text-gray-900'
+                          ? 'bg-slate-600 border-slate-500 text-white'
+                          : 'bg-white border-gray-300 text-gray-900'
                       }`}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleSaveEdit();
@@ -259,15 +266,15 @@ const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex space-x-2">
                       <button
                         onClick={handleSaveEdit}
-                        className="px-2 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600"
+                        className="px-3 py-1.5 bg-emerald-500 text-white text-xs rounded-lg hover:bg-emerald-600 transition-colors"
                       >
                         Save
                       </button>
                       <button
                         onClick={handleCancelEdit}
-                        className={`px-2 py-1 text-xs rounded transition-colors ${
+                        className={`px-3 py-1.5 text-xs rounded-lg transition-colors ${
                           isDarkMode
-                            ? 'bg-gray-600 text-gray-200 hover:bg-gray-500'
+                            ? 'bg-slate-600 text-slate-200 hover:bg-slate-500'
                             : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
                         }`}
                       >
@@ -280,32 +287,33 @@ const Sidebar: React.FC<SidebarProps> = ({
                     <div className="flex items-start justify-between">
                       <div className="flex-1 min-w-0">
                         <h3 className={`font-medium truncate text-sm ${
-                          isDarkMode ? 'text-gray-100' : 'text-gray-900'
+                          isDarkMode ? 'text-slate-100' : 'text-gray-900'
                         }`}>
                           {conversation.title}
                         </h3>
                         <p className={`text-xs mt-1 ${
-                          isDarkMode ? 'text-gray-400' : 'text-gray-500'
+                          isDarkMode ? 'text-slate-400' : 'text-gray-500'
                         }`}>
                           {formatDate(conversation.updatedAt)}
                         </p>
-                        <p className={`text-xs mt-1 ${
-                          isDarkMode ? 'text-gray-500' : 'text-gray-400'
+                        <p className={`text-xs mt-1 flex items-center space-x-1 ${
+                          isDarkMode ? 'text-slate-500' : 'text-gray-400'
                         }`}>
-                          {conversation.messages.length} messages
+                          <MessageSquare className="h-3 w-3" />
+                          <span>{conversation.messages.length} messages</span>
                         </p>
                       </div>
                       
-                      <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-all duration-200">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleStartEdit(conversation);
                           }}
-                          className={`p-1 transition-colors ${
+                          className={`p-1.5 rounded-lg transition-all duration-200 ${
                             isDarkMode
-                              ? 'text-gray-500 hover:text-gray-300'
-                              : 'text-gray-400 hover:text-gray-600'
+                              ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-600'
+                              : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'
                           }`}
                           title="Rename"
                         >
@@ -316,10 +324,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                             e.stopPropagation();
                             onExportConversation(conversation.id);
                           }}
-                          className={`p-1 transition-colors ${
+                          className={`p-1.5 rounded-lg transition-all duration-200 ${
                             isDarkMode
-                              ? 'text-gray-500 hover:text-gray-300'
-                              : 'text-gray-400 hover:text-gray-600'
+                              ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-600'
+                              : 'text-gray-400 hover:text-gray-600 hover:bg-gray-200'
                           }`}
                           title="Export"
                         >
@@ -330,10 +338,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                             e.stopPropagation();
                             onDeleteConversation(conversation.id);
                           }}
-                          className={`p-1 transition-colors ${
+                          className={`p-1.5 rounded-lg transition-all duration-200 ${
                             isDarkMode
-                              ? 'text-gray-500 hover:text-red-400'
-                              : 'text-gray-400 hover:text-red-600'
+                              ? 'text-slate-500 hover:text-red-400 hover:bg-slate-600'
+                              : 'text-gray-400 hover:text-red-600 hover:bg-gray-200'
                           }`}
                           title="Delete"
                         >
@@ -351,18 +359,18 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Footer */}
       <div className={`p-4 border-t ${
-        isDarkMode ? 'border-gray-700' : 'border-green-100'
+        isDarkMode ? 'border-slate-700' : 'border-gray-200'
       }`}>
         <button
           onClick={onToggleSettings}
-          className={`w-full flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
+          className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
             isDarkMode
-              ? 'text-gray-300 hover:bg-gray-700'
-              : 'text-gray-600 hover:bg-gray-100'
+              ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
           <Settings className="h-4 w-4" />
-          <span>Settings</span>
+          <span className="font-medium">Settings</span>
         </button>
       </div>
     </div>

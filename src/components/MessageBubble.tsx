@@ -27,12 +27,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const isAI = message.sender === 'ai';
   
   return (
-    <div className={`flex ${isAI ? 'justify-start' : 'justify-end'} mb-4`}>
-      <div className={`flex max-w-xs lg:max-w-md ${isAI ? 'flex-row' : 'flex-row-reverse'}`}>
+    <div className={`flex ${isAI ? 'justify-start' : 'justify-end'} mb-6`}>
+      <div className={`flex max-w-4xl ${isAI ? 'flex-row' : 'flex-row-reverse'}`}>
         {/* Avatar */}
-        <div className={`flex-shrink-0 ${isAI ? 'mr-2' : 'ml-2'}`}>
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-            isAI ? 'bg-green-500' : 'bg-blue-500'
+        <div className={`flex-shrink-0 ${isAI ? 'mr-3' : 'ml-3'}`}>
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-lg ${
+            isAI 
+              ? 'bg-gradient-to-br from-emerald-500 to-green-600' 
+              : 'bg-gradient-to-br from-blue-500 to-indigo-600'
           }`}>
             {isAI ? (
               <Bot className="h-5 w-5 text-white" />
@@ -43,12 +45,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         </div>
 
         {/* Message Content */}
-        <div className={`px-4 py-2 rounded-lg ${
+        <div className={`px-6 py-4 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-200 ${
           isAI 
             ? isDarkMode
-              ? 'bg-gray-700 border border-gray-600 text-gray-100'
-              : 'bg-white border border-green-100 text-gray-800'
-            : 'bg-green-500 text-white'
+              ? 'bg-slate-700/80 border border-slate-600/50 text-slate-100'
+              : 'bg-white/90 border border-gray-200/50 text-gray-800 shadow-md'
+            : 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
         }`}>
           <MessageActions
             message={message}
@@ -60,19 +62,24 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             onShare={onShare}
             isDarkMode={isDarkMode}
           />
-          <div className={`text-xs mt-1 ${
+          <div className={`text-xs mt-3 flex items-center space-x-2 ${
             isAI 
               ? isDarkMode 
-                ? 'text-gray-400' 
+                ? 'text-slate-400' 
                 : 'text-gray-500'
-              : 'text-green-100'
+              : 'text-blue-100'
           }`}>
-            {message.timestamp.toLocaleTimeString([], { 
-              hour: '2-digit', 
-              minute: '2-digit' 
-            })}
+            <span>
+              {message.timestamp.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+              })}
+            </span>
             {message.isEdited && (
-              <span className="ml-2 italic">(edited)</span>
+              <>
+                <span>•</span>
+                <span className="italic">edited</span>
+              </>
             )}
           </div>
         </div>

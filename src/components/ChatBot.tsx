@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Leaf, Mic, Camera, Paperclip, MicOff, X, Menu, RotateCcw, Maximize2 } from 'lucide-react';
+import { Send, Leaf, Mic, Camera, Paperclip, MicOff, X, Menu, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import TypingIndicator from './TypingIndicator';
 import QuickActions from './QuickActions';
@@ -10,6 +10,18 @@ import { Message, Conversation, UserSettings } from '../types/chat';
 import { getAIResponse } from '../utils/aiResponses';
 
 const ChatBot: React.FC = () => {
+  // Settings - must be declared first
+  const [settings, setSettings] = useState<UserSettings>({
+    theme: 'light',
+    language: 'en',
+    notifications: true,
+    autoSave: true,
+    responseLength: 'medium'
+  });
+  
+  // Dark mode state
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
   // State management
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
@@ -22,18 +34,6 @@ const ChatBot: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-
-  // Settings - must be declared before isDarkMode
-  const [settings, setSettings] = useState<UserSettings>({
-    theme: 'light',
-    language: 'en',
-    notifications: true,
-    autoSave: true,
-    responseLength: 'medium'
-  });
-  
-  // Derive dark mode from settings
-  const [isDarkMode, setIsDarkMode] = useState(false);
 
   // Update dark mode when settings change
   useEffect(() => {
@@ -233,7 +233,6 @@ const ChatBot: React.FC = () => {
   const handleCopy = useCallback((text: string) => {
     navigator.clipboard.writeText(text).then(() => {
       if (settings.notifications) {
-        // You could add a toast notification here
         console.log('Text copied to clipboard');
       }
     });
@@ -258,11 +257,9 @@ const ChatBot: React.FC = () => {
     if (messageIndex > 0) {
       const previousMessage = messages[messageIndex - 1];
       if (previousMessage.sender === 'user') {
-        // Remove the AI message and regenerate
         setMessages(prev => prev.filter(msg => msg.id !== messageId));
         setIsTyping(true);
 
-        // Simulate AI thinking time
         setTimeout(() => {
           const aiResponse = getAIResponse(previousMessage.text, settings.responseLength);
           const aiMessage: Message = {
@@ -280,7 +277,6 @@ const ChatBot: React.FC = () => {
   }, [messages, settings.responseLength]);
 
   const handleRateMessage = useCallback((messageId: string, rating: 'up' | 'down') => {
-    // In a real app, you'd send this rating to your backend
     console.log(`Message ${messageId} rated: ${rating}`);
     if (settings.notifications) {
       alert(`Thank you for rating this response ${rating === 'up' ? 'positively' : 'negatively'}!`);
@@ -396,7 +392,6 @@ const ChatBot: React.FC = () => {
   const handleSendMessage = async (text: string) => {
     if (!text.trim()) return;
 
-    // Update conversation title if it's a new conversation
     updateConversationTitle(text);
 
     const userMessage: Message = {
@@ -410,7 +405,6 @@ const ChatBot: React.FC = () => {
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI thinking time
     setTimeout(() => {
       const aiResponse = getAIResponse(text.trim(), settings.responseLength);
       const aiMessage: Message = {
@@ -446,7 +440,6 @@ const ChatBot: React.FC = () => {
 
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-        // In a real app, you'd send this to a speech-to-text service
         handleSendMessage("🎤 Voice message recorded: 'How do I improve my crop yield?' (This is a simulated transcription - in a real app, this would be processed by speech-to-text)");
         stream.getTracks().forEach(track => track.stop());
       };
@@ -485,8 +478,8 @@ const ChatBot: React.FC = () => {
   const currentConversation = conversations.find(conv => conv.id === currentConversationId);
 
   return (
-    <div className={`flex h-screen transition-colors ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${
-      isDarkMode ? 'bg-gray-900' : 'bg-white'
+    <div className={`flex h-screen transition-all duration-300 ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${
+      isDarkMode ? 'bg-slate-900' : 'bg-gray-50'
     }`}>
       {/* Sidebar */}
       <Sidebar
@@ -506,32 +499,36 @@ const ChatBot: React.FC = () => {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
         {/* Header */}
-        <div className={`shadow-sm border-b p-4 transition-colors ${
+        <div className={`backdrop-blur-sm border-b p-4 transition-all duration-300 ${
           isDarkMode 
-            ? 'bg-gray-800 border-gray-700' 
-            : 'bg-white border-green-100'
+            ? 'bg-slate-800/80 border-slate-700 shadow-lg' 
+            : 'bg-white/80 border-gray-200 shadow-sm'
         }`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className={`lg:hidden p-2 rounded-lg transition-colors ${
+                className={`lg:hidden p-2 rounded-xl transition-all duration-200 ${
                   isDarkMode
-                    ? 'text-gray-300 hover:bg-gray-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <div className="bg-green-500 p-2 rounded-full">
+              <div className="bg-gradient-to-br from-emerald-500 to-green-600 p-2.5 rounded-xl shadow-lg">
                 <Leaf className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className={`text-2xl font-bold ${
-                  isDarkMode ? 'text-green-400' : 'text-green-800'
-                }`}>Agro Buddy</h1>
+                <h1 className={`text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
+                  isDarkMode 
+                    ? 'from-emerald-400 to-green-400' 
+                    : 'from-emerald-600 to-green-600'
+                }`}>
+                  Agro Buddy
+                </h1>
                 <p className={`text-sm ${
-                  isDarkMode ? 'text-green-300' : 'text-green-600'
+                  isDarkMode ? 'text-slate-400' : 'text-gray-500'
                 }`}>
                   {currentConversation?.title || 'Your AI Farming Assistant'}
                 </p>
@@ -541,21 +538,21 @@ const ChatBot: React.FC = () => {
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setIsFullscreen(!isFullscreen)}
-                className={`p-2 rounded-lg transition-colors ${
+                className={`p-2.5 rounded-xl transition-all duration-200 ${
                   isDarkMode
-                    ? 'text-gray-300 hover:bg-gray-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
                 title="Toggle Fullscreen"
               >
-                <Maximize2 className="h-5 w-5" />
+                {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
               </button>
               <button
                 onClick={createNewConversation}
-                className={`p-2 rounded-lg transition-colors ${
+                className={`p-2.5 rounded-xl transition-all duration-200 ${
                   isDarkMode
-                    ? 'text-gray-300 hover:bg-gray-700'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
                 title="New Conversation"
               >
@@ -566,8 +563,10 @@ const ChatBot: React.FC = () => {
         </div>
 
         {/* Chat Messages */}
-        <div className={`flex-1 overflow-y-auto p-4 space-y-4 transition-colors ${
-          isDarkMode ? 'bg-gray-900' : 'bg-gradient-to-br from-green-50 to-emerald-100'
+        <div className={`flex-1 overflow-y-auto p-6 space-y-4 transition-all duration-300 ${
+          isDarkMode 
+            ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' 
+            : 'bg-gradient-to-br from-gray-50 via-white to-gray-50'
         }`}>
           {messages.map((message) => (
             <MessageBubble 
@@ -590,10 +589,10 @@ const ChatBot: React.FC = () => {
         <QuickActions onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
 
         {/* Input Area */}
-        <div className={`border-t p-4 transition-colors ${
+        <div className={`backdrop-blur-sm border-t p-4 transition-all duration-300 ${
           isDarkMode 
-            ? 'bg-gray-800 border-gray-700' 
-            : 'bg-white border-green-100'
+            ? 'bg-slate-800/80 border-slate-700' 
+            : 'bg-white/80 border-gray-200'
         }`}>
           {showMediaUpload && (
             <MediaUpload
@@ -603,15 +602,19 @@ const ChatBot: React.FC = () => {
               isDarkMode={isDarkMode}
             />
           )}
-          <form onSubmit={handleSubmit} className="flex space-x-2">
+          <form onSubmit={handleSubmit} className="flex space-x-3">
             {/* Media Upload Button */}
             <button
               type="button"
               onClick={() => setShowMediaUpload(!showMediaUpload)}
-              className={`px-3 py-2 rounded-lg transition-colors ${
-                isDarkMode
-                  ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              className={`px-4 py-3 rounded-xl transition-all duration-200 ${
+                showMediaUpload
+                  ? isDarkMode
+                    ? 'bg-emerald-900 text-emerald-300 shadow-lg'
+                    : 'bg-emerald-100 text-emerald-700 shadow-md'
+                  : isDarkMode
+                    ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
               }`}
             >
               <Paperclip className="h-5 w-5" />
@@ -621,12 +624,12 @@ const ChatBot: React.FC = () => {
             <button
               type="button"
               onClick={isRecording ? stopRecording : startRecording}
-              className={`px-3 py-2 rounded-lg transition-colors ${
+              className={`px-4 py-3 rounded-xl transition-all duration-200 ${
                 isRecording 
-                  ? 'bg-red-500 text-white hover:bg-red-600' 
+                  ? 'bg-red-500 text-white hover:bg-red-600 shadow-lg animate-pulse' 
                   : isDarkMode
-                    ? 'bg-blue-900 text-blue-300 hover:bg-blue-800'
-                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                    ? 'bg-blue-900 text-blue-300 hover:bg-blue-800 hover:text-blue-200'
+                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:text-blue-700'
               }`}
             >
               {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -637,28 +640,28 @@ const ChatBot: React.FC = () => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={isRecording ? "Recording..." : "Ask me anything about farming..."}
-              className={`flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors ${
+              className={`flex-1 px-6 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 ${
                 isDarkMode
-                  ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-                  : 'bg-white border-green-200 text-gray-900 placeholder-gray-500'
+                  ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400 shadow-inner'
+                  : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500 shadow-sm'
               }`}
               disabled={isRecording}
             />
             <button
               type="submit"
               disabled={!inputValue.trim() || isTyping || isRecording}
-              className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none"
             >
               <Send className="h-5 w-5" />
             </button>
           </form>
           
           {isRecording && (
-            <div className={`mt-2 flex items-center justify-center space-x-2 ${
+            <div className={`mt-3 flex items-center justify-center space-x-2 ${
               isDarkMode ? 'text-red-400' : 'text-red-600'
             }`}>
               <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-              <span className="text-sm">Recording... Click the mic button to stop</span>
+              <span className="text-sm font-medium">Recording... Click the mic button to stop</span>
             </div>
           )}
         </div>

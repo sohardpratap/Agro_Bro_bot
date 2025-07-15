@@ -46,23 +46,27 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className={`rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transition-colors ${
-        isDarkMode ? 'bg-gray-800' : 'bg-white'
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className={`rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto transition-all duration-300 ${
+        isDarkMode ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-gray-200'
       }`}>
         {/* Header */}
         <div className={`flex items-center justify-between p-6 border-b ${
-          isDarkMode ? 'border-gray-700' : 'border-gray-200'
+          isDarkMode ? 'border-slate-700' : 'border-gray-200'
         }`}>
-          <h2 className={`text-xl font-semibold ${
-            isDarkMode ? 'text-gray-100' : 'text-gray-900'
-          }`}>Settings</h2>
+          <h2 className={`text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
+            isDarkMode 
+              ? 'from-emerald-400 to-green-400' 
+              : 'from-emerald-600 to-green-600'
+          }`}>
+            Settings
+          </h2>
           <button
             onClick={onClose}
-            className={`transition-colors ${
+            className={`p-2 rounded-xl transition-all duration-200 ${
               isDarkMode
-                ? 'text-gray-500 hover:text-gray-300'
-                : 'text-gray-400 hover:text-gray-600'
+                ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-700'
+                : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100'
             }`}
           >
             <X className="h-6 w-6" />
@@ -70,20 +74,20 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
+        <div className="p-6 space-y-8">
           {/* Appearance */}
           <div>
-            <h3 className={`text-lg font-medium mb-4 ${
-              isDarkMode ? 'text-gray-100' : 'text-gray-900'
+            <h3 className={`text-lg font-semibold mb-4 ${
+              isDarkMode ? 'text-slate-100' : 'text-gray-900'
             }`}>Appearance</h3>
             <div className="space-y-4">
               <div>
-                <label className={`block text-sm font-medium mb-2 ${
-                  isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                <label className={`block text-sm font-medium mb-3 ${
+                  isDarkMode ? 'text-slate-300' : 'text-gray-700'
                 }`}>
                   Theme
                 </label>
-                <div className="flex space-x-3">
+                <div className="grid grid-cols-3 gap-3">
                   {[
                     { value: 'light', label: 'Light', icon: Sun },
                     { value: 'dark', label: 'Dark', icon: Moon },
@@ -92,18 +96,18 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       key={value}
                       onClick={() => setLocalSettings({ ...localSettings, theme: value as any })}
-                      className={`flex items-center space-x-2 px-4 py-2 rounded-lg border transition-colors ${
+                      className={`flex flex-col items-center space-y-2 p-4 rounded-xl border transition-all duration-200 ${
                         localSettings.theme === value
                           ? isDarkMode
-                            ? 'border-green-500 bg-green-900 text-green-300'
-                            : 'border-green-500 bg-green-50 text-green-700'
+                            ? 'border-emerald-500 bg-emerald-900/50 text-emerald-300 shadow-lg'
+                            : 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-md'
                           : isDarkMode
-                            ? 'border-gray-600 hover:bg-gray-700 text-gray-300'
+                            ? 'border-slate-600 hover:bg-slate-700 text-slate-300'
                             : 'border-gray-200 hover:bg-gray-50 text-gray-700'
                       }`}
                     >
-                      <Icon className="h-4 w-4" />
-                      <span>{label}</span>
+                      <Icon className="h-6 w-6" />
+                      <span className="font-medium">{label}</span>
                     </button>
                   ))}
                 </div>
@@ -113,21 +117,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Language */}
           <div>
-            <h3 className={`text-lg font-medium mb-4 ${
-              isDarkMode ? 'text-gray-100' : 'text-gray-900'
+            <h3 className={`text-lg font-semibold mb-4 ${
+              isDarkMode ? 'text-slate-100' : 'text-gray-900'
             }`}>Language & Region</h3>
             <div>
               <label className={`block text-sm font-medium mb-2 ${
-                isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                isDarkMode ? 'text-slate-300' : 'text-gray-700'
               }`}>
                 Language
               </label>
               <select
                 value={localSettings.language}
                 onChange={(e) => setLocalSettings({ ...localSettings, language: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors ${
+                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 ${
                   isDarkMode
-                    ? 'bg-gray-700 border-gray-600 text-white'
+                    ? 'bg-slate-700 border-slate-600 text-white'
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
               >
@@ -143,22 +147,22 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Chat Preferences */}
           <div>
-            <h3 className={`text-lg font-medium mb-4 ${
-              isDarkMode ? 'text-gray-100' : 'text-gray-900'
+            <h3 className={`text-lg font-semibold mb-4 ${
+              isDarkMode ? 'text-slate-100' : 'text-gray-900'
             }`}>Chat Preferences</h3>
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${
-                  isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                  isDarkMode ? 'text-slate-300' : 'text-gray-700'
                 }`}>
                   Response Length
                 </label>
                 <select
                   value={localSettings.responseLength}
                   onChange={(e) => setLocalSettings({ ...localSettings, responseLength: e.target.value as any })}
-                  className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-colors ${
+                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 ${
                     isDarkMode
-                      ? 'bg-gray-700 border-gray-600 text-white'
+                      ? 'bg-slate-700 border-slate-600 text-white'
                       : 'bg-white border-gray-300 text-gray-900'
                   }`}
                 >
@@ -168,19 +172,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className={`flex items-center justify-between p-4 rounded-xl ${
+                isDarkMode ? 'bg-slate-700/50' : 'bg-gray-50'
+              }`}>
                 <div>
                   <label className={`text-sm font-medium ${
-                    isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                    isDarkMode ? 'text-slate-300' : 'text-gray-700'
                   }`}>Auto-save conversations</label>
-                  <p className={`text-xs ${
-                    isDarkMode ? 'text-gray-400' : 'text-gray-500'
+                  <p className={`text-xs mt-1 ${
+                    isDarkMode ? 'text-slate-400' : 'text-gray-500'
                   }`}>Automatically save your chat history</p>
                 </div>
                 <button
                   onClick={() => setLocalSettings({ ...localSettings, autoSave: !localSettings.autoSave })}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    localSettings.autoSave ? 'bg-green-500' : 'bg-gray-200'
+                    localSettings.autoSave ? 'bg-emerald-500' : 'bg-gray-300'
                   }`}
                 >
                   <span
@@ -191,19 +197,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className={`flex items-center justify-between p-4 rounded-xl ${
+                isDarkMode ? 'bg-slate-700/50' : 'bg-gray-50'
+              }`}>
                 <div>
                   <label className={`text-sm font-medium ${
-                    isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                    isDarkMode ? 'text-slate-300' : 'text-gray-700'
                   }`}>Notifications</label>
-                  <p className={`text-xs ${
-                    isDarkMode ? 'text-gray-400' : 'text-gray-500'
+                  <p className={`text-xs mt-1 ${
+                    isDarkMode ? 'text-slate-400' : 'text-gray-500'
                   }`}>Get notified about important updates</p>
                 </div>
                 <button
                   onClick={() => setLocalSettings({ ...localSettings, notifications: !localSettings.notifications })}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                    localSettings.notifications ? 'bg-green-500' : 'bg-gray-200'
+                    localSettings.notifications ? 'bg-emerald-500' : 'bg-gray-300'
                   }`}
                 >
                   <span
@@ -218,51 +226,51 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Data Management */}
           <div>
-            <h3 className={`text-lg font-medium mb-4 ${
-              isDarkMode ? 'text-gray-100' : 'text-gray-900'
+            <h3 className={`text-lg font-semibold mb-4 ${
+              isDarkMode ? 'text-slate-100' : 'text-gray-900'
             }`}>Data Management</h3>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3">
               <button
                 onClick={onExportAllData}
-                className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
-                <Download className="h-4 w-4" />
-                <span>Export All Data</span>
+                <Download className="h-5 w-5" />
+                <span className="font-medium">Export All Data</span>
               </button>
 
               <button
                 onClick={handleImportClick}
-                className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+                className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
-                <Upload className="h-4 w-4" />
-                <span>Import Data</span>
+                <Upload className="h-5 w-5" />
+                <span className="font-medium">Import Data</span>
               </button>
 
               <button
                 onClick={onClearAllData}
-                className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
-                <Trash2 className="h-4 w-4" />
-                <span>Clear All Data</span>
+                <Trash2 className="h-5 w-5" />
+                <span className="font-medium">Clear All Data</span>
               </button>
             </div>
           </div>
 
           {/* About */}
           <div>
-            <h3 className={`text-lg font-medium mb-4 ${
-              isDarkMode ? 'text-gray-100' : 'text-gray-900'
+            <h3 className={`text-lg font-semibold mb-4 ${
+              isDarkMode ? 'text-slate-100' : 'text-gray-900'
             }`}>About Agro Buddy</h3>
-            <div className={`p-4 rounded-lg ${
-              isDarkMode ? 'bg-green-900' : 'bg-green-50'
+            <div className={`p-6 rounded-xl ${
+              isDarkMode ? 'bg-emerald-900/30 border border-emerald-700/50' : 'bg-emerald-50 border border-emerald-200'
             }`}>
-              <p className={`text-sm mb-2 ${
-                isDarkMode ? 'text-green-300' : 'text-green-800'
+              <p className={`text-sm mb-3 ${
+                isDarkMode ? 'text-emerald-300' : 'text-emerald-800'
               }`}>
                 <strong>Version:</strong> 1.0.0
               </p>
               <p className={`text-sm ${
-                isDarkMode ? 'text-green-400' : 'text-green-700'
+                isDarkMode ? 'text-emerald-400' : 'text-emerald-700'
               }`}>
                 Agro Buddy is your AI-powered farming assistant, designed to help farmers with crop management, 
                 livestock care, weather planning, and agricultural best practices.
@@ -273,24 +281,24 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Footer */}
         <div className={`flex items-center justify-end space-x-3 p-6 border-t ${
-          isDarkMode ? 'border-gray-700' : 'border-gray-200'
+          isDarkMode ? 'border-slate-700' : 'border-gray-200'
         }`}>
           <button
             onClick={onClose}
-            className={`px-4 py-2 transition-colors ${
+            className={`px-6 py-3 rounded-xl transition-all duration-200 ${
               isDarkMode
-                ? 'text-gray-300 hover:text-gray-100'
-                : 'text-gray-600 hover:text-gray-800'
+                ? 'text-slate-300 hover:text-slate-100 hover:bg-slate-700'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+            className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
           >
-            <Save className="h-4 w-4" />
-            <span>Save Changes</span>
+            <Save className="h-5 w-5" />
+            <span className="font-medium">Save Changes</span>
           </button>
         </div>
 

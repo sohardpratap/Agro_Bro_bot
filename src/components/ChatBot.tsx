@@ -566,13 +566,6 @@ const ChatBot: React.FC = () => {
     handleSendMessage(question);
   };
 
-  // Update the initializeWelcomeConversation to not auto-create
-  const initializeWelcomeConversation = () => {
-    // Don't auto-create welcome conversation anymore
-    // Let users start fresh with their first question
-      return;
-  };
-
   const startRecording = async () => {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {

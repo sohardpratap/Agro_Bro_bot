@@ -695,19 +695,19 @@ const ChatBot: React.FC = () => {
                 <Leaf className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className={`text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
+                <h1 className={`text-xl sm:text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
                   isDarkMode 
                     ? 'from-emerald-400 to-green-400' 
                     : 'from-emerald-600 to-green-600'
                 } hidden sm:block`}>
-                  Agro Buddy
+                  Agro Bro
                 </h1>
-                <h1 className={`text-lg font-bold bg-gradient-to-r bg-clip-text text-transparent ${
+                <h1 className={`text-lg sm:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
                   isDarkMode 
                     ? 'from-emerald-400 to-green-400' 
                     : 'from-emerald-600 to-green-600'
                 } sm:hidden`}>
-                  Agro Buddy
+                  Agro Bro
                 </h1>
                 <p className={`text-xs sm:text-sm truncate ${
                   isDarkMode ? 'text-slate-400' : 'text-gray-500'

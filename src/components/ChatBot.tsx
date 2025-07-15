@@ -115,15 +115,17 @@ const ChatBot: React.FC = () => {
         }));
         setConversations(parsedConversations);
         
+        // Only auto-select conversation if user explicitly had one selected
         if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
           setCurrentConversationId(savedCurrentId);
           const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
           if (currentConv) {
             setMessages(currentConv.messages);
           }
-        } else if (parsedConversations.length > 0) {
-          setCurrentConversationId(parsedConversations[0].id);
-          setMessages(parsedConversations[0].messages);
+        } else {
+          // Show welcome screen instead of auto-selecting first conversation
+          setCurrentConversationId(null);
+          setMessages([]);
         }
       } else {
         // Show welcome screen for new users

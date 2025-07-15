@@ -61,6 +61,7 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Temperature management strategies vary by season and crop type. Spring frost protection may involve row covers, water barrels for thermal mass, or smudge pots in extreme cases. Summer heat stress requires shade structures, increased irrigation frequency, and timing of field operations during cooler hours.\n\nWinter protection involves mulching, windbreaks, and proper plant selection for cold hardiness. Understanding growing degree days helps predict crop development timing and optimize planting schedules."
       ]
     };
+    return weatherResponses[responseLength][Math.floor(Math.random() * weatherResponses[responseLength].length)];
     return weatherResponses[Math.floor(Math.random() * weatherResponses.length)];
   }
   
@@ -83,67 +84,127 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Disease prevention requires understanding pathogen biology and environmental conditions that favor disease development. Most plant diseases require specific temperature and moisture conditions for infection and spread.\n\nCultural practices for disease prevention include proper plant spacing for air circulation, drip irrigation to keep foliage dry, crop rotation to break disease cycles, and sanitation to remove infected plant material.\n\nResistant varieties offer the most effective and economical disease control. When selecting varieties, consider local disease pressure, resistance durability, and whether resistance is race-specific or broad-spectrum.\n\nFungicide applications should be timed based on disease forecasting models that consider weather conditions and crop growth stage. Preventive applications are generally more effective than curative treatments."
       ]
     };
+    return pestResponses[responseLength][Math.floor(Math.random() * pestResponses[responseLength].length)];
     return pestResponses[Math.floor(Math.random() * pestResponses.length)];
   }
   
   // Soil and fertilizer
   if (input.includes('soil') || input.includes('fertilizer') || input.includes('compost') || input.includes('organic')) {
-    const soilResponses = [
-      "Soil health is the foundation of successful farming. Test your soil pH and nutrient levels annually. Add organic matter like compost to improve soil structure and fertility.",
-      "Organic fertilizers release nutrients slowly and improve soil biology. Consider composting farm waste, using cover crops, and applying aged manure to build soil fertility naturally.",
-      "Proper soil management includes avoiding compaction, maintaining organic matter, and ensuring good drainage. Practice minimal tillage when possible to preserve soil structure."
-    ];
-    return soilResponses[Math.floor(Math.random() * soilResponses.length)];
+    const soilResponses = {
+      short: [
+        "Test soil pH annually. Add compost for better structure and fertility.",
+        "Use organic fertilizers and cover crops to build soil health naturally.",
+        "Avoid compaction and practice minimal tillage when possible."
+      ],
+      medium: [
+        "Soil health is the foundation of successful farming. Test your soil pH and nutrient levels annually. Add organic matter like compost to improve soil structure and fertility.",
+        "Organic fertilizers release nutrients slowly and improve soil biology. Consider composting farm waste, using cover crops, and applying aged manure to build soil fertility naturally.",
+        "Proper soil management includes avoiding compaction, maintaining organic matter, and ensuring good drainage. Practice minimal tillage when possible to preserve soil structure."
+      ],
+      detailed: [
+        "Comprehensive soil management begins with understanding your soil's physical, chemical, and biological properties through regular testing and observation. Annual soil tests should include pH, organic matter content, nutrient levels (N-P-K plus micronutrients), and cation exchange capacity.\n\nSoil structure improvement requires consistent organic matter additions through compost, cover crops, and reduced tillage practices. Organic matter enhances water retention, nutrient availability, and beneficial microbial activity while improving soil aggregation and reducing erosion risk.\n\nBiological soil health indicators include earthworm populations, microbial diversity, and enzyme activity levels. These biological components drive nutrient cycling and plant health, making them essential for sustainable productivity."
+      ]
+    };
+    return soilResponses[responseLength][Math.floor(Math.random() * soilResponses[responseLength].length)];
   }
   
   // Irrigation and water management
   if (input.includes('water') || input.includes('irrigation') || input.includes('drought') || input.includes('watering')) {
-    const waterResponses = [
-      "Efficient irrigation saves water and reduces costs. Consider drip irrigation or micro-sprinklers for targeted watering. Monitor soil moisture levels to avoid over or under-watering.",
-      "Water management strategies include mulching, selecting drought-tolerant crops, and timing irrigation during cooler parts of the day to reduce evaporation.",
-      "Collect and store rainwater when possible. Install proper drainage systems to prevent waterlogging and soil erosion during heavy rains."
-    ];
-    return waterResponses[Math.floor(Math.random() * waterResponses.length)];
+    const waterResponses = {
+      short: [
+        "Use drip irrigation for efficiency. Monitor soil moisture to avoid over-watering.",
+        "Mulch crops and irrigate during cooler hours to reduce evaporation.",
+        "Install drainage systems and collect rainwater when possible."
+      ],
+      medium: [
+        "Efficient irrigation saves water and reduces costs. Consider drip irrigation or micro-sprinklers for targeted watering. Monitor soil moisture levels to avoid over or under-watering.",
+        "Water management strategies include mulching, selecting drought-tolerant crops, and timing irrigation during cooler parts of the day to reduce evaporation.",
+        "Collect and store rainwater when possible. Install proper drainage systems to prevent waterlogging and soil erosion during heavy rains."
+      ],
+      detailed: [
+        "Advanced water management integrates multiple strategies to optimize water use efficiency while maintaining crop productivity. Precision irrigation systems use soil moisture sensors, weather data, and crop growth models to deliver water precisely when and where needed.\n\nDrip irrigation systems can achieve 90-95% water use efficiency compared to 60-70% for sprinkler systems. Micro-irrigation allows for fertigation (fertilizer application through irrigation) and reduces disease pressure by keeping foliage dry.\n\nWater conservation practices include mulching to reduce evaporation, cover cropping to improve soil water retention, and selecting drought-tolerant crop varieties adapted to local conditions."
+      ]
+    };
+    return waterResponses[responseLength][Math.floor(Math.random() * waterResponses[responseLength].length)];
   }
   
   // Livestock-related responses
   if (input.includes('livestock') || input.includes('cattle') || input.includes('chicken') || input.includes('pig') || input.includes('animal')) {
-    const livestockResponses = [
-      "Proper livestock management includes providing adequate shelter, clean water, balanced nutrition, and regular health check-ups. Maintain clean living conditions to prevent disease.",
-      "Rotational grazing helps maintain pasture health and prevents overgrazing. Ensure animals have access to shade and fresh water at all times.",
-      "Work with a veterinarian to develop vaccination schedules and health protocols for your livestock. Keep detailed records of treatments and breeding activities."
-    ];
-    return livestockResponses[Math.floor(Math.random() * livestockResponses.length)];
+    const livestockResponses = {
+      short: [
+        "Provide shelter, clean water, balanced nutrition, and regular health check-ups.",
+        "Use rotational grazing and ensure access to shade and fresh water.",
+        "Work with a vet for vaccination schedules and keep detailed records."
+      ],
+      medium: [
+        "Proper livestock management includes providing adequate shelter, clean water, balanced nutrition, and regular health check-ups. Maintain clean living conditions to prevent disease.",
+        "Rotational grazing helps maintain pasture health and prevents overgrazing. Ensure animals have access to shade and fresh water at all times.",
+        "Work with a veterinarian to develop vaccination schedules and health protocols for your livestock. Keep detailed records of treatments and breeding activities."
+      ],
+      detailed: [
+        "Comprehensive livestock management requires attention to nutrition, housing, health, and breeding programs. Nutritional requirements vary by species, age, and production stage, requiring balanced rations that meet energy, protein, vitamin, and mineral needs.\n\nHousing systems should provide adequate space, ventilation, and protection from weather extremes while allowing for natural behaviors. Biosecurity measures prevent disease introduction and spread through controlled access, sanitation protocols, and quarantine procedures.\n\nReproductive management includes breeding program planning, estrus detection, artificial insemination protocols, and pregnancy monitoring to optimize production efficiency and genetic improvement."
+      ]
+    };
+    return livestockResponses[responseLength][Math.floor(Math.random() * livestockResponses[responseLength].length)];
   }
   
   // Equipment and machinery
   if (input.includes('equipment') || input.includes('tractor') || input.includes('machinery') || input.includes('tool')) {
-    const equipmentResponses = [
-      "Essential farming equipment includes tractors, plows, harrows, and seeders. Choose equipment appropriate for your farm size and budget. Regular maintenance is crucial for longevity.",
-      "Consider purchasing used equipment to reduce costs, but ensure it's in good working condition. Implement a maintenance schedule to prevent breakdowns during critical seasons.",
-      "Modern precision agriculture tools like GPS-guided tractors and variable rate applicators can improve efficiency and reduce input costs on larger farms."
-    ];
-    return equipmentResponses[Math.floor(Math.random() * equipmentResponses.length)];
+    const equipmentResponses = {
+      short: [
+        "Choose equipment for your farm size. Regular maintenance prevents breakdowns.",
+        "Consider used equipment but check condition. Follow maintenance schedules.",
+        "GPS-guided tractors improve efficiency on larger farms."
+      ],
+      medium: [
+        "Essential farming equipment includes tractors, plows, harrows, and seeders. Choose equipment appropriate for your farm size and budget. Regular maintenance is crucial for longevity.",
+        "Consider purchasing used equipment to reduce costs, but ensure it's in good working condition. Implement a maintenance schedule to prevent breakdowns during critical seasons.",
+        "Modern precision agriculture tools like GPS-guided tractors and variable rate applicators can improve efficiency and reduce input costs on larger farms."
+      ],
+      detailed: [
+        "Equipment selection requires careful analysis of farm size, crop types, soil conditions, and financial resources. Right-sizing equipment prevents over-capitalization while ensuring adequate capacity for timely field operations.\n\nMaintenance programs should include daily inspections, scheduled service intervals, and proper storage procedures. Preventive maintenance costs significantly less than emergency repairs and extends equipment life.\n\nPrecision agriculture technologies including GPS guidance, variable rate application, and yield monitoring systems can improve input use efficiency and profitability on farms with sufficient scale to justify the investment."
+      ]
+    };
+    return equipmentResponses[responseLength][Math.floor(Math.random() * equipmentResponses[responseLength].length)];
   }
   
   // Harvest and post-harvest
   if (input.includes('harvest') || input.includes('storage') || input.includes('post-harvest')) {
-    const harvestResponses = [
-      "Harvest timing is critical for quality and yield. Monitor crop maturity indicators and weather forecasts. Harvest during dry conditions when possible to reduce moisture content.",
-      "Proper storage prevents spoilage and maintains quality. Ensure storage facilities are clean, dry, and well-ventilated. Monitor temperature and humidity levels regularly.",
-      "Post-harvest handling includes proper cleaning, grading, and packaging. Quick cooling and appropriate storage temperatures are essential for maintaining freshness."
-    ];
-    return harvestResponses[Math.floor(Math.random() * harvestResponses.length)];
+    const harvestResponses = {
+      short: [
+        "Time harvest for optimal quality. Monitor maturity and weather conditions.",
+        "Store in clean, dry, well-ventilated facilities. Monitor temperature and humidity.",
+        "Handle carefully: clean, grade, package, and cool quickly."
+      ],
+      medium: [
+        "Harvest timing is critical for quality and yield. Monitor crop maturity indicators and weather forecasts. Harvest during dry conditions when possible to reduce moisture content.",
+        "Proper storage prevents spoilage and maintains quality. Ensure storage facilities are clean, dry, and well-ventilated. Monitor temperature and humidity levels regularly.",
+        "Post-harvest handling includes proper cleaning, grading, and packaging. Quick cooling and appropriate storage temperatures are essential for maintaining freshness."
+      ],
+      detailed: [
+        "Optimal harvest timing balances maximum yield with peak quality, requiring monitoring of multiple maturity indicators specific to each crop. Weather conditions significantly impact harvest quality, with dry conditions generally preferred to minimize moisture content and reduce disease risk.\n\nPost-harvest handling begins immediately after harvest with proper cleaning, sorting, and packaging procedures. Temperature management through rapid cooling and appropriate storage conditions maintains quality and extends shelf life.\n\nStorage facility design should provide environmental control, pest exclusion, and easy monitoring access. Regular quality assessments during storage help identify problems early and optimize marketing timing."
+      ]
+    };
+    return harvestResponses[responseLength][Math.floor(Math.random() * harvestResponses[responseLength].length)];
   }
   
   // General farming advice
-  const generalResponses = [
-    "Farming success depends on careful planning, continuous learning, and adapting to changing conditions. Keep detailed records of your activities and results to improve decision-making.",
-    "Stay connected with your local agricultural extension office for region-specific advice and resources. They often provide soil testing, pest identification, and educational programs.",
-    "Consider joining local farming groups or cooperatives to share knowledge and resources with other farmers in your area. Collaboration can lead to better practices and cost savings.",
-    "Sustainable farming practices benefit both your farm and the environment. Consider organic methods, conservation practices, and renewable energy options when feasible.",
-    "Market research is important for profitability. Understand local demand, pricing trends, and explore direct marketing opportunities like farmers' markets or CSA programs."
-  ];
+  const generalResponses = {
+    short: [
+      "Plan carefully, keep records, and stay connected with extension services.",
+      "Join local farming groups for knowledge sharing and cost savings.",
+      "Research markets and consider direct sales opportunities."
+    ],
+    medium: [
+      "Farming success depends on careful planning, continuous learning, and adapting to changing conditions. Keep detailed records of your activities and results to improve decision-making.",
+      "Stay connected with your local agricultural extension office for region-specific advice and resources. They often provide soil testing, pest identification, and educational programs.",
+      "Consider joining local farming groups or cooperatives to share knowledge and resources with other farmers in your area. Collaboration can lead to better practices and cost savings."
+    ],
+    detailed: [
+      "Successful farming requires a systematic approach combining technical knowledge, business acumen, and adaptive management. Detailed record-keeping enables data-driven decisions and helps identify trends in productivity, costs, and profitability over time.\n\nContinuous education through extension programs, agricultural publications, and peer networks keeps farmers current with new technologies, practices, and market opportunities. Building relationships with other farmers, suppliers, and buyers creates valuable support networks.\n\nSustainable practices that balance economic viability with environmental stewardship ensure long-term farm success while contributing to broader agricultural sustainability goals."
+    ]
+  };
   
+  return generalResponses[responseLength][Math.floor(Math.random() * generalResponses[responseLength].length)];
   return generalResponses[Math.floor(Math.random() * generalResponses.length)];
 };

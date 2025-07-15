@@ -23,6 +23,10 @@ const ChatBot: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   
+  // Derive dark mode from settings
+  const isDarkMode = settings.theme === 'dark' || 
+    (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
   // Settings
   const [settings, setSettings] = useState<UserSettings>({
     theme: 'light',

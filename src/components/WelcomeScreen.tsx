@@ -46,8 +46,38 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onQuickAction, isDarkMode
         {/* Hero Section */}
         <div className="text-center mb-12">
           <div className="flex justify-center mb-6">
-            <div className="bg-gradient-to-br from-emerald-500 to-green-600 p-4 rounded-2xl shadow-2xl">
-              <Leaf className="h-12 w-12 text-white" />
+            <div className={`relative overflow-hidden rounded-2xl shadow-2xl border-2 transition-all duration-300 hover:shadow-3xl ${
+              isDarkMode 
+                ? 'bg-gradient-to-br from-slate-800 to-slate-700 border-slate-600' 
+                : 'bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200'
+            }`}>
+              <div className="px-8 py-6">
+                <div className={`text-xs font-semibold mb-2 ${
+                  isDarkMode ? 'text-slate-400' : 'text-gray-500'
+                }`}>
+                  SPONSORED
+                </div>
+                <h3 className={`text-lg font-bold mb-2 ${
+                  isDarkMode ? 'text-white' : 'text-gray-900'
+                }`}>
+                  Premium Farm Equipment
+                </h3>
+                <p className={`text-sm mb-3 ${
+                  isDarkMode ? 'text-slate-300' : 'text-gray-600'
+                }`}>
+                  Get 20% off on tractors, harvesters, and irrigation systems
+                </p>
+                <button className={`px-4 py-2 text-xs font-medium rounded-lg transition-all duration-200 ${
+                  isDarkMode
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}>
+                  Shop Now
+                </button>
+              </div>
+              <div className={`absolute top-0 right-0 w-16 h-16 transform rotate-12 translate-x-4 -translate-y-4 ${
+                isDarkMode ? 'bg-blue-600/20' : 'bg-blue-500/10'
+              } rounded-full`}></div>
             </div>
           </div>
           <h1 className={`text-4xl font-bold mb-4 bg-gradient-to-r bg-clip-text text-transparent ${

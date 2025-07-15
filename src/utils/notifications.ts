@@ -20,23 +20,42 @@ export class NotificationManager {
   }
 
   show(options: NotificationOptions): string {
+    if (!options || !options.title || !options.message) {
+      console.warn('Notification requires title and message');
+      return '';
+    }
+    
     const id = Date.now().toString();
-    this.notifications.set(id, options);
+    
+    // Sanitize notification content
+    const sanitizedOptions: NotificationOptions = {
+      ...options,
+      title: options.title.slice(0, 100),
+      message: options.message.slice(0, 500),
+      type: ['success', 'error', 'warning', 'info'].includes(options.type) ? options.type : 'info'
+    };
+    
+    this.notifications.set(id, sanitizedOptions);
     this.notifyListeners();
 
     // Auto-remove non-persistent notifications
-    if (!options.persistent) {
+    if (!sanitizedOptions.persistent) {
       setTimeout(() => {
         this.remove(id);
-      }, options.duration || 5000);
+      }, Math.min(sanitizedOptions.duration || 5000, 30000)); // Max 30 seconds
     }
 
     // Browser notification if permission granted
-    if (Notification.permission === 'granted') {
-      new Notification(options.title, {
-        body: options.message,
-        icon: '/favicon.ico'
-      });
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification(sanitizedOptions.title, {
+          body: sanitizedOptions.message,
+          icon: '/favicon.ico',
+          tag: id // Prevent duplicate notifications
+        });
+      } catch (error) {
+        console.error('Browser notification error:', error);
+      }
     }
 
     return id;
@@ -64,8 +83,13 @@ export class NotificationManager {
 
   // Request notification permission
   static async requestPermission(): Promise<NotificationPermission> {
-    if ('Notification' in window) {
-      return await Notification.requestPermission();
+    if (typeof Notification !== 'undefined' && 'Notification' in window) {
+      try {
+        return await Notification.requestPermission();
+      } catch (error) {
+        console.error('Notification permission request error:', error);
+        return 'denied';
+      }
     }
     return 'denied';
   }
@@ -73,6 +97,7 @@ export class NotificationManager {
 
 // Utility functions for common notifications
 export const showSuccessNotification = (message: string) => {
+  if (!message || typeof message !== 'string') return;
   NotificationManager.getInstance().show({
     title: 'Success',
     message,
@@ -81,6 +106,7 @@ export const showSuccessNotification = (message: string) => {
 };
 
 export const showErrorNotification = (message: string) => {
+  if (!message || typeof message !== 'string') return;
   NotificationManager.getInstance().show({
     title: 'Error',
     message,
@@ -90,6 +116,7 @@ export const showErrorNotification = (message: string) => {
 };
 
 export const showWarningNotification = (message: string) => {
+  if (!message || typeof message !== 'string') return;
   NotificationManager.getInstance().show({
     title: 'Warning',
     message,
@@ -99,6 +126,7 @@ export const showWarningNotification = (message: string) => {
 };
 
 export const showInfoNotification = (message: string) => {
+  if (!message || typeof message !== 'string') return;
   NotificationManager.getInstance().show({
     title: 'Information',
     message,

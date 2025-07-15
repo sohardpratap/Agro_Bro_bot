@@ -43,9 +43,20 @@ export class AnalyticsManager {
   track(event: string, category: string, properties?: Record<string, any>): void {
     if (!this.isEnabled) return;
 
+    // Validate inputs
+    if (!event || typeof event !== 'string') {
+      console.warn('Analytics event name must be a non-empty string');
+      return;
+    }
+    
+    if (!category || typeof category !== 'string') {
+      console.warn('Analytics category must be a non-empty string');
+      return;
+    }
+
     const analyticsEvent: AnalyticsEvent = {
-      event,
-      category,
+      event: event.slice(0, 100), // Limit event name length
+      category: category.slice(0, 50), // Limit category length
       properties,
       timestamp: new Date(),
       userId: this.userId,
@@ -53,19 +64,32 @@ export class AnalyticsManager {
     };
 
     this.events.push(analyticsEvent);
+    
+    // Limit stored events to prevent memory issues
+    if (this.events.length > 1000) {
+      this.events = this.events.slice(-500); // Keep last 500 events
+    }
+    
     this.sendEvent(analyticsEvent);
   }
 
   private async sendEvent(event: AnalyticsEvent): Promise<void> {
+    if (!this.isEnabled) return;
+    
     // In production, this would send to your analytics service
     console.log('Analytics Event:', event);
     
+    try {
     // Example: Send to Google Analytics, Mixpanel, or custom endpoint
     // await fetch('/api/analytics', {
     //   method: 'POST',
     //   headers: { 'Content-Type': 'application/json' },
     //   body: JSON.stringify(event)
     // });
+    } catch (error) {
+      console.error('Analytics send error:', error);
+      // Don't throw error to avoid breaking app functionality
+    }
   }
 
   // Common tracking methods
@@ -121,13 +145,22 @@ export class AnalyticsManager {
 
   // Privacy controls
   setEnabled(enabled: boolean): void {
-    this.isEnabled = enabled;
-    localStorage.setItem('agro-buddy-analytics-enabled', enabled.toString());
+    try {
+      this.isEnabled = enabled;
+      localStorage.setItem('agro-buddy-analytics-enabled', enabled.toString());
+    } catch (error) {
+      console.error('Error saving analytics preference:', error);
+    }
   }
 
   isAnalyticsEnabled(): boolean {
-    const stored = localStorage.getItem('agro-buddy-analytics-enabled');
-    return stored !== null ? stored === 'true' : this.isEnabled;
+    try {
+      const stored = localStorage.getItem('agro-buddy-analytics-enabled');
+      return stored !== null ? stored === 'true' : this.isEnabled;
+    } catch (error) {
+      console.error('Error reading analytics preference:', error);
+      return this.isEnabled;
+    }
   }
 }
 

@@ -77,43 +77,64 @@ const ChatBot: React.FC = () => {
   // Load data from localStorage on component mount
   useEffect(() => {
     // Initialize storage migration
-    storage.migrate();
+    try {
+      storage.migrate();
+    } catch (error) {
+      console.error('Storage migration failed:', error);
+      analytics.trackError(error as Error, 'storage_migration');
+    }
     
     // Request notification permission
-    NotificationManager.requestPermission();
+    NotificationManager.requestPermission().catch(error => {
+      console.error('Notification permission request failed:', error);
+    });
     
-    const savedConversations = storage.get('conversations');
-    const savedSettings = storage.get('settings');
-    const savedCurrentId = storage.get('current-conversation');
+    try {
+      const savedConversations = storage.get('conversations');
+      const savedSettings = storage.get('settings');
+      const savedCurrentId = storage.get('current-conversation');
 
-    if (savedSettings) {
-      setSettings(savedSettings);
-    }
-
-    if (savedConversations) {
-      const parsedConversations = savedConversations.map((conv: any) => ({
-        ...conv,
-        createdAt: new Date(conv.createdAt),
-        updatedAt: new Date(conv.updatedAt),
-        messages: conv.messages.map((msg: any) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp)
-        }))
-      }));
-      setConversations(parsedConversations);
-      
-      if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
-        setCurrentConversationId(savedCurrentId);
-        const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
-        if (currentConv) {
-          setMessages(currentConv.messages);
-        }
-      } else if (parsedConversations.length > 0) {
-        setCurrentConversationId(parsedConversations[0].id);
-        setMessages(parsedConversations[0].messages);
+      if (savedSettings) {
+        setSettings(savedSettings);
       }
-    } else {
-      // Show welcome screen for new users
+
+      if (savedConversations && Array.isArray(savedConversations)) {
+        const parsedConversations = savedConversations.map((conv: any) => ({
+          ...conv,
+          id: conv.id || Date.now().toString(),
+          title: conv.title || 'Untitled Conversation',
+          createdAt: conv.createdAt ? new Date(conv.createdAt) : new Date(),
+          updatedAt: conv.updatedAt ? new Date(conv.updatedAt) : new Date(),
+          messages: Array.isArray(conv.messages) ? conv.messages.map((msg: any) => ({
+            ...msg,
+            id: msg.id || Date.now().toString(),
+            text: msg.text || '',
+            sender: msg.sender === 'ai' || msg.sender === 'user' ? msg.sender : 'user',
+            timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date()
+          })) : []
+        }));
+        setConversations(parsedConversations);
+        
+        if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
+          setCurrentConversationId(savedCurrentId);
+          const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
+          if (currentConv) {
+            setMessages(currentConv.messages);
+          }
+        } else if (parsedConversations.length > 0) {
+          setCurrentConversationId(parsedConversations[0].id);
+          setMessages(parsedConversations[0].messages);
+        }
+      } else {
+        // Show welcome screen for new users
+        setCurrentConversationId(null);
+        setMessages([]);
+      }
+    } catch (error) {
+      console.error('Error loading saved data:', error);
+      analytics.trackError(error as Error, 'data_loading');
+      // Reset to clean state on error
+      setConversations([]);
       setCurrentConversationId(null);
       setMessages([]);
     }
@@ -124,18 +145,33 @@ const ChatBot: React.FC = () => {
 
   // Save data to localStorage whenever it changes
   useEffect(() => {
-    if (conversations.length > 0) {
-      storage.set('conversations', conversations, { compress: true });
+    try {
+      if (conversations.length > 0) {
+        storage.set('conversations', conversations, { compress: true });
+      }
+    } catch (error) {
+      console.error('Error saving conversations:', error);
+      analytics.trackError(error as Error, 'conversation_save');
     }
   }, [conversations]);
 
   useEffect(() => {
-    storage.set('settings', settings);
+    try {
+      storage.set('settings', settings);
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      analytics.trackError(error as Error, 'settings_save');
+    }
   }, [settings]);
 
   useEffect(() => {
-    if (currentConversationId) {
-      storage.set('current-conversation', currentConversationId);
+    try {
+      if (currentConversationId) {
+        storage.set('current-conversation', currentConversationId);
+      }
+    } catch (error) {
+      console.error('Error saving current conversation ID:', error);
+      analytics.trackError(error as Error, 'current_conversation_save');
     }
   }, [currentConversationId]);
 
@@ -460,25 +496,27 @@ const ChatBot: React.FC = () => {
   }, [currentConversationId, conversations, renameConversation]);
 
   const handleSendMessage = async (text: string) => {
-    if (!text.trim()) return;
+    if (!text || !text.trim()) return;
+    
+    const sanitizedText = text.trim().slice(0, 10000); // Limit message length
 
     // Create new conversation if none exists
     if (!currentConversationId) {
       createNewConversation();
       // Wait for state update
       setTimeout(() => {
-        handleSendMessage(text);
+        handleSendMessage(sanitizedText);
       }, 100);
       return;
     }
 
-    analytics.trackMessageSent(text.length, text.includes('📷') || text.includes('📄') || text.includes('🎤'));
+    analytics.trackMessageSent(sanitizedText.length, sanitizedText.includes('📷') || sanitizedText.includes('📄') || sanitizedText.includes('🎤'));
 
-    updateConversationTitle(text);
+    updateConversationTitle(sanitizedText);
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      text: text.trim(),
+      text: sanitizedText,
       sender: 'user',
       timestamp: new Date(),
     };
@@ -487,8 +525,8 @@ const ChatBot: React.FC = () => {
     setInputValue('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      const aiResponse = getAIResponse(text.trim(), settings.responseLength);
+    const responseTimeout = setTimeout(() => {
+      const aiResponse = getAIResponse(sanitizedText, settings.responseLength);
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: aiResponse,
@@ -499,6 +537,11 @@ const ChatBot: React.FC = () => {
       setMessages(prev => [...prev, aiMessage]);
       setIsTyping(false);
     }, 1000 + Math.random() * 2000);
+    
+    // Cleanup timeout on component unmount
+    return () => {
+      clearTimeout(responseTimeout);
+    };
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -512,9 +555,18 @@ const ChatBot: React.FC = () => {
 
   const startRecording = async () => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Media devices not supported');
+      }
+      
       analytics.trackFeatureUsed('voice_recording');
       
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      if (!MediaRecorder.isTypeSupported('audio/webm')) {
+        throw new Error('Audio recording not supported');
+      }
+      
       const recorder = new MediaRecorder(stream);
       const audioChunks: BlobPart[] = [];
 
@@ -523,7 +575,12 @@ const ChatBot: React.FC = () => {
       };
 
       recorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        try {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        } catch (error) {
+          console.error('Error creating audio blob:', error);
+          analytics.trackError(error as Error, 'audio_blob_creation');
+        }
         handleSendMessage("🎤 Voice message recorded: 'How do I improve my crop yield?' (This is a simulated transcription - in a real app, this would be processed by speech-to-text)");
         stream.getTracks().forEach(track => track.stop());
       };
@@ -551,11 +608,39 @@ const ChatBot: React.FC = () => {
   };
 
   const handleFileUpload = (file: File, type: 'image' | 'document') => {
+    // Validate file size (10MB limit)
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      NotificationManager.getInstance().show({
+        title: 'File Too Large',
+        message: 'Please select a file smaller than 10MB',
+        type: 'error'
+      });
+      return;
+    }
+    
+    // Validate file type
+    const allowedTypes = {
+      image: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+      document: ['application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+    };
+    
+    if (!allowedTypes[type].includes(file.type)) {
+      NotificationManager.getInstance().show({
+        title: 'Invalid File Type',
+        message: `Please select a valid ${type} file`,
+        type: 'error'
+      });
+      return;
+    }
+    
     analytics.trackFeatureUsed(`file_upload_${type}`);
     
+    const sanitizedFileName = file.name.replace(/[<>:"/\\|?*]/g, '_');
+    
     const fileMessage = type === 'image' 
-      ? `📷 Image uploaded: ${file.name} - I can see this appears to be a crop photo. Based on typical issues, I recommend checking for signs of disease, pest damage, or nutrient deficiencies. Can you describe what specific concerns you have about this plant?`
-      : `📄 Document uploaded: ${file.name} - I've received your document. If this is a soil test report, I can help interpret the results and recommend fertilization strategies. If it's another type of document, please let me know what specific questions you have about it.`;
+      ? `📷 Image uploaded: ${sanitizedFileName} - I can see this appears to be a crop photo. Based on typical issues, I recommend checking for signs of disease, pest damage, or nutrient deficiencies. Can you describe what specific concerns you have about this plant?`
+      : `📄 Document uploaded: ${sanitizedFileName} - I've received your document. If this is a soil test report, I can help interpret the results and recommend fertilization strategies. If it's another type of document, please let me know what specific questions you have about it.`;
     
     handleSendMessage(fileMessage);
     setShowMediaUpload(false);

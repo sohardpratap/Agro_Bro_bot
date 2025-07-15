@@ -39,29 +39,90 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) {
+    if (!file) return;
+    
+    // Validate file type
+    if (file.type !== 'application/json') {
+      NotificationManager.getInstance().show({
+        title: 'Invalid File Type',
+        message: 'Please select a JSON file',
+        type: 'error'
+      });
+      return;
+    }
+    
+    // Validate file size (5MB limit)
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      NotificationManager.getInstance().show({
+        title: 'File Too Large',
+        message: 'Please select a file smaller than 5MB',
+        type: 'error'
+      });
+      return;
+    }
+    
+    try {
       onImportData(file);
       event.target.value = '';
       if (localSettings.notifications) {
-        // In a real app, this would show a proper notification
-        console.log('Data import initiated...');
+        NotificationManager.getInstance().show({
+          title: 'Import Started',
+          message: 'Data import initiated...',
+          type: 'info'
+        });
       }
+    } catch (error) {
+      console.error('Error importing file:', error);
+      NotificationManager.getInstance().show({
+        title: 'Import Failed',
+        message: 'Error importing file. Please try again.',
+        type: 'error'
+      });
     }
   };
 
   const handleExportClick = () => {
-    onExportAllData();
-    if (localSettings.notifications) {
-      // In a real app, this would show a proper notification
-      console.log('Data export completed successfully!');
+    try {
+      onExportAllData();
+      if (localSettings.notifications) {
+        NotificationManager.getInstance().show({
+          title: 'Export Complete',
+          message: 'Data export completed successfully!',
+          type: 'success'
+        });
+      }
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      NotificationManager.getInstance().show({
+        title: 'Export Failed',
+        message: 'Error exporting data. Please try again.',
+        type: 'error'
+      });
     }
   };
 
   const handleClearDataClick = () => {
-    onClearAllData();
-    if (localSettings.notifications) {
-      // In a real app, this would show a proper notification
-      console.log('All data cleared successfully!');
+    if (!confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+      return;
+    }
+    
+    try {
+      onClearAllData();
+      if (localSettings.notifications) {
+        NotificationManager.getInstance().show({
+          title: 'Data Cleared',
+          message: 'All data cleared successfully!',
+          type: 'success'
+        });
+      }
+    } catch (error) {
+      console.error('Error clearing data:', error);
+      NotificationManager.getInstance().show({
+        title: 'Clear Failed',
+        message: 'Error clearing data. Please try again.',
+        type: 'error'
+      });
     }
   };
 
@@ -325,7 +386,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json"
+          accept="application/json,.json"
           onChange={handleFileChange}
           className="hidden"
         />

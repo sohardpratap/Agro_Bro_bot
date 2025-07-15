@@ -29,7 +29,10 @@ const MessageActions: React.FC<MessageActionsProps> = ({
 
   const handleEdit = () => {
     if (isEditing) {
-      onEdit(message.id, editText);
+      const trimmedText = editText.trim();
+      if (trimmedText && trimmedText !== message.text) {
+        onEdit(message.id, trimmedText);
+      }
       setIsEditing(false);
     } else {
       setIsEditing(true);
@@ -50,16 +53,19 @@ const MessageActions: React.FC<MessageActionsProps> = ({
           <textarea
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
+            maxLength={10000}
             className={`w-full p-3 border rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all duration-200 ${
               isDarkMode
                 ? 'bg-slate-600 border-slate-500 text-white placeholder-slate-400'
                 : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
             }`}
             rows={4}
+            placeholder="Edit your message..."
           />
           <div className="flex space-x-2">
             <button
               onClick={handleEdit}
+              disabled={!editText.trim() || editText.trim() === message.text}
               className="px-4 py-2 bg-emerald-500 text-white text-sm rounded-lg hover:bg-emerald-600 transition-colors font-medium"
             >
               Save
@@ -86,7 +92,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
             isAI 
               ? isDarkMode ? 'text-slate-100' : 'text-gray-800'
               : 'text-white'
-          }`}>
+          }`} style={{ wordBreak: 'break-word' }}>
             {message.text}
           </p>
           

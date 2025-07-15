@@ -1,6 +1,21 @@
 // Comprehensive agriculture knowledge base for AI responses
 export const getAIResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium'): string => {
+  // Input validation and sanitization
+  if (!userInput || typeof userInput !== 'string') {
+    return "I'm sorry, I didn't receive a valid question. Could you please ask me something about farming?";
+  }
+  
+  // Sanitize input
+  const sanitizedInput = userInput.trim().slice(0, 1000);
+  if (!sanitizedInput) {
+    return "Please ask me a question about farming, and I'll be happy to help!";
+  }
+  
   const input = userInput.toLowerCase();
+  
+  // Validate response length parameter
+  const validLengths: ('short' | 'medium' | 'detailed')[] = ['short', 'medium', 'detailed'];
+  const safeResponseLength = validLengths.includes(responseLength) ? responseLength : 'medium';
   
   // Handle media uploads
   if (input.includes('image uploaded') || input.includes('photo captured')) {
@@ -39,7 +54,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "📊 **Advanced Crop Monitoring Protocol**\n\n**Weekly Scouting System**\n• **Field Mapping** - GPS coordinates, problem area tracking\n• **Sampling Pattern** - W-pattern, 5 stops per 20 acres\n• **Data Recording** - Digital forms, photo documentation\n• **Threshold Monitoring** - Economic injury levels, action triggers\n\n**Disease Management**\n• **Early Detection** - Leaf symptoms, spore traps, weather models\n• **Pathogen ID** - Laboratory confirmation, resistance testing\n• **Treatment Timing** - Preventive vs. curative applications\n• **Resistance Management** - Fungicide rotation, mode of action\n\n**Pest Surveillance**\n• **Life Cycle Tracking** - Degree day models, emergence timing\n• **Population Dynamics** - Egg masses, larval counts, adult traps\n• **Beneficial Insects** - Predator/parasite ratios, conservation\n• **IPM Integration** - Biological, cultural, chemical controls\n\n**Nutritional Monitoring**\n• **Visual Symptoms** - Deficiency patterns, toxicity signs\n• **Tissue Testing** - Critical growth stages, nutrient mobility\n• **Soil Analysis** - Seasonal changes, nutrient availability\n• **Fertilizer Response** - Application timing, method efficiency\n\n**Water Management**\n• **Soil Moisture** - Multiple depths, root zone focus\n• **Plant Stress** - Leaf temperature, stomatal conductance\n• **Irrigation Scheduling** - ET calculations, weather integration\n• **Water Quality** - Salinity, pH, nutrient content\n\n**Technology Integration**\n• **Drone Surveys** - NDVI mapping, stress detection\n• **Sensor Networks** - Real-time monitoring, alerts\n• **Satellite Imagery** - Field-scale variability, historical trends\n• **Mobile Apps** - Data collection, decision support\n\nWould you like me to create a customized monitoring plan for your specific crops and conditions?"
       ]
     };
-    return cropResponses[responseLength][Math.floor(Math.random() * cropResponses[responseLength].length)];
+    const responses = cropResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Weather-related responses
@@ -61,8 +77,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Temperature management strategies vary by season and crop type. Spring frost protection may involve row covers, water barrels for thermal mass, or smudge pots in extreme cases. Summer heat stress requires shade structures, increased irrigation frequency, and timing of field operations during cooler hours.\n\nWinter protection involves mulching, windbreaks, and proper plant selection for cold hardiness. Understanding growing degree days helps predict crop development timing and optimize planting schedules."
       ]
     };
-    return weatherResponses[responseLength][Math.floor(Math.random() * weatherResponses[responseLength].length)];
-    return weatherResponses[Math.floor(Math.random() * weatherResponses.length)];
+    const responses = weatherResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Pest and disease management
@@ -84,8 +100,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Disease prevention requires understanding pathogen biology and environmental conditions that favor disease development. Most plant diseases require specific temperature and moisture conditions for infection and spread.\n\nCultural practices for disease prevention include proper plant spacing for air circulation, drip irrigation to keep foliage dry, crop rotation to break disease cycles, and sanitation to remove infected plant material.\n\nResistant varieties offer the most effective and economical disease control. When selecting varieties, consider local disease pressure, resistance durability, and whether resistance is race-specific or broad-spectrum.\n\nFungicide applications should be timed based on disease forecasting models that consider weather conditions and crop growth stage. Preventive applications are generally more effective than curative treatments."
       ]
     };
-    return pestResponses[responseLength][Math.floor(Math.random() * pestResponses[responseLength].length)];
-    return pestResponses[Math.floor(Math.random() * pestResponses.length)];
+    const responses = pestResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Soil and fertilizer
@@ -105,7 +121,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Comprehensive soil management begins with understanding your soil's physical, chemical, and biological properties through regular testing and observation. Annual soil tests should include pH, organic matter content, nutrient levels (N-P-K plus micronutrients), and cation exchange capacity.\n\nSoil structure improvement requires consistent organic matter additions through compost, cover crops, and reduced tillage practices. Organic matter enhances water retention, nutrient availability, and beneficial microbial activity while improving soil aggregation and reducing erosion risk.\n\nBiological soil health indicators include earthworm populations, microbial diversity, and enzyme activity levels. These biological components drive nutrient cycling and plant health, making them essential for sustainable productivity."
       ]
     };
-    return soilResponses[responseLength][Math.floor(Math.random() * soilResponses[responseLength].length)];
+    const responses = soilResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Irrigation and water management
@@ -125,7 +142,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Advanced water management integrates multiple strategies to optimize water use efficiency while maintaining crop productivity. Precision irrigation systems use soil moisture sensors, weather data, and crop growth models to deliver water precisely when and where needed.\n\nDrip irrigation systems can achieve 90-95% water use efficiency compared to 60-70% for sprinkler systems. Micro-irrigation allows for fertigation (fertilizer application through irrigation) and reduces disease pressure by keeping foliage dry.\n\nWater conservation practices include mulching to reduce evaporation, cover cropping to improve soil water retention, and selecting drought-tolerant crop varieties adapted to local conditions."
       ]
     };
-    return waterResponses[responseLength][Math.floor(Math.random() * waterResponses[responseLength].length)];
+    const responses = waterResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Livestock-related responses
@@ -145,7 +163,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Comprehensive livestock management requires attention to nutrition, housing, health, and breeding programs. Nutritional requirements vary by species, age, and production stage, requiring balanced rations that meet energy, protein, vitamin, and mineral needs.\n\nHousing systems should provide adequate space, ventilation, and protection from weather extremes while allowing for natural behaviors. Biosecurity measures prevent disease introduction and spread through controlled access, sanitation protocols, and quarantine procedures.\n\nReproductive management includes breeding program planning, estrus detection, artificial insemination protocols, and pregnancy monitoring to optimize production efficiency and genetic improvement."
       ]
     };
-    return livestockResponses[responseLength][Math.floor(Math.random() * livestockResponses[responseLength].length)];
+    const responses = livestockResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Equipment and machinery
@@ -165,7 +184,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Equipment selection requires careful analysis of farm size, crop types, soil conditions, and financial resources. Right-sizing equipment prevents over-capitalization while ensuring adequate capacity for timely field operations.\n\nMaintenance programs should include daily inspections, scheduled service intervals, and proper storage procedures. Preventive maintenance costs significantly less than emergency repairs and extends equipment life.\n\nPrecision agriculture technologies including GPS guidance, variable rate application, and yield monitoring systems can improve input use efficiency and profitability on farms with sufficient scale to justify the investment."
       ]
     };
-    return equipmentResponses[responseLength][Math.floor(Math.random() * equipmentResponses[responseLength].length)];
+    const responses = equipmentResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // Harvest and post-harvest
@@ -185,7 +205,8 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
         "Optimal harvest timing balances maximum yield with peak quality, requiring monitoring of multiple maturity indicators specific to each crop. Weather conditions significantly impact harvest quality, with dry conditions generally preferred to minimize moisture content and reduce disease risk.\n\nPost-harvest handling begins immediately after harvest with proper cleaning, sorting, and packaging procedures. Temperature management through rapid cooling and appropriate storage conditions maintains quality and extends shelf life.\n\nStorage facility design should provide environmental control, pest exclusion, and easy monitoring access. Regular quality assessments during storage help identify problems early and optimize marketing timing."
       ]
     };
-    return harvestResponses[responseLength][Math.floor(Math.random() * harvestResponses[responseLength].length)];
+    const responses = harvestResponses[safeResponseLength];
+    return responses[Math.floor(Math.random() * responses.length)];
   }
   
   // General farming advice
@@ -205,6 +226,6 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
     ]
   };
   
-  return generalResponses[responseLength][Math.floor(Math.random() * generalResponses[responseLength].length)];
-  return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+  const responses = generalResponses[safeResponseLength];
+  return responses[Math.floor(Math.random() * responses.length)];
 };

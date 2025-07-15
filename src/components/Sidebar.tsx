@@ -71,13 +71,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   });
 
   const handleStartEdit = (conv: Conversation) => {
+    if (!conv || !conv.id) return;
     setEditingId(conv.id);
     setEditTitle(conv.title);
   };
 
   const handleSaveEdit = () => {
-    if (editingId && editTitle.trim()) {
-      onRenameConversation(editingId, editTitle.trim());
+    const trimmedTitle = editTitle.trim();
+    if (editingId && trimmedTitle && trimmedTitle.length <= 100) {
+      onRenameConversation(editingId, trimmedTitle);
     }
     setEditingId(null);
     setEditTitle('');
@@ -259,6 +261,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
+                      maxLength={100}
                       className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all duration-200 ${
                         isDarkMode
                           ? 'bg-slate-600 border-slate-500 text-white'
@@ -268,11 +271,13 @@ const Sidebar: React.FC<SidebarProps> = ({
                         if (e.key === 'Enter') handleSaveEdit();
                         if (e.key === 'Escape') handleCancelEdit();
                       }}
+                      placeholder="Enter conversation title..."
                       autoFocus
                     />
                     <div className="flex space-x-2">
                       <button
                         onClick={handleSaveEdit}
+                        disabled={!editTitle.trim() || editTitle.trim() === conversation.title}
                         className="px-3 py-1.5 bg-emerald-500 text-white text-xs rounded-lg hover:bg-emerald-600 transition-colors"
                       >
                         Save

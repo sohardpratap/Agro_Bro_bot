@@ -25,8 +25,16 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
 
   const startCamera = async () => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Camera not supported on this device');
+      }
+      
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' }
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
       });
       setStream(mediaStream);
       setShowCamera(true);
@@ -42,18 +50,29 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
 
   const capturePhoto = () => {
     if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(video, 0, 0);
-        const imageData = canvas.toDataURL('image/jpeg');
-        onCameraCapture(imageData);
-        stopCamera();
+      try {
+        const canvas = canvasRef.current;
+        const video = videoRef.current;
+        
+        if (video.videoWidth === 0 || video.videoHeight === 0) {
+          throw new Error('Video not ready for capture');
+        }
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(video, 0, 0);
+          const imageData = canvas.toDataURL('image/jpeg', 0.8);
+          onCameraCapture(imageData);
+          stopCamera();
+        } else {
+          throw new Error('Canvas context not available');
+        }
+      } catch (error) {
+        console.error('Error capturing photo:', error);
+        alert('Failed to capture photo. Please try again.');
       }
     }
   };
@@ -80,12 +99,31 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
     e.preventDefault();
     e.stopPropagation();
     
-    const files = Array.from(e.dataTransfer.files);
-    const file = files[0];
-    
-    if (file) {
+    try {
+      const files = Array.from(e.dataTransfer.files);
+      const file = files[0];
+      
+      if (!file) return;
+      
       const type = file.type.startsWith('image/') ? 'image' : 'document';
       onFileUpload(file, type);
+    } catch (error) {
+      console.error('Error handling dropped file:', error);
+    }
+  };
+
+  const handleFileInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    try {
+      const type = file.type.startsWith('image/') ? 'image' : 'document';
+      onFileUpload(file, type);
+    } catch (error) {
+      console.error('Error handling file input:', error);
+    } finally {
+      // Reset input value to allow selecting the same file again
+      event.target.value = '';
     }
   };
 
@@ -191,7 +229,7 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
         ref={fileInputRef}
         type="file"
         accept="image/*,.pdf,.doc,.docx,.txt"
-        onChange={handleFileSelect}
+        onChange={handleFileInputChange}
         className="hidden"
       />
 

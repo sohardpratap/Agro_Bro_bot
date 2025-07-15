@@ -22,12 +22,8 @@ const ChatBot: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-  
-  // Derive dark mode from settings
-  const isDarkMode = settings.theme === 'dark' || 
-    (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-  // Settings
+  // Settings - must be declared before isDarkMode
   const [settings, setSettings] = useState<UserSettings>({
     theme: 'light',
     language: 'en',
@@ -36,6 +32,10 @@ const ChatBot: React.FC = () => {
     responseLength: 'medium'
   });
   
+  // Derive dark mode from settings
+  const isDarkMode = settings.theme === 'dark' || 
+    (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Load data from localStorage on component mount

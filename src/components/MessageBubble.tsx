@@ -82,23 +82,3 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 };
 
 export default MessageBubble;
-          <div className={`text-xs mt-1 ${
-            isAI ? 'text-gray-500' : 'text-green-100'
-              ? isDarkMode 
-                ? 'text-gray-400' 
-                : 'text-gray-500'
-            {message.timestamp.toLocaleTimeString([], { 
-              hour: '2-digit', 
-              minute: '2-digit' 
-            })}
-            {message.isEdited && (
-              <span className="ml-2 italic">(edited)</span>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default MessageBubble;

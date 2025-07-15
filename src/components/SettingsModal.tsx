@@ -339,9 +339,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* About */}
           <div>
-            <h3 className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${
+            <h3 className={`text-lg font-semibold mb-4 ${
               isDarkMode ? 'text-slate-100' : 'text-gray-900'
-            }`}>About Agro Buddy</h3>
+            }`}>About Agro Bro</h3>
             <div className={`p-4 sm:p-6 rounded-xl ${
               isDarkMode ? 'bg-emerald-900/30 border border-emerald-700/50' : 'bg-emerald-50 border border-emerald-200'
             }`}>
@@ -353,7 +353,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               <p className={`text-sm ${
                 isDarkMode ? 'text-emerald-400' : 'text-emerald-700'
               }`}>
-                Agro Buddy is your AI-powered farming assistant, designed to help farmers with crop management, 
+                Agro Bro is your AI-powered farming assistant, designed to help farmers with crop management, 
                 livestock care, weather planning, and agricultural best practices.
               </p>
             </div>

@@ -7,7 +7,7 @@ export interface StorageOptions {
 
 export class StorageManager {
   private static instance: StorageManager;
-  private readonly prefix = 'agro-buddy-';
+  private readonly prefix = 'agro-bro-';
 
   static getInstance(): StorageManager {
     if (!StorageManager.instance) {

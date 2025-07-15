@@ -85,7 +85,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onQuickAction, isDarkMode
               ? 'from-emerald-400 to-green-400' 
               : 'from-emerald-600 to-green-600'
           }`}>
-            Welcome to Agro Buddy
+            Welcome to Agro Bro
           </h1>
           <p className={`text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 px-2 ${
             isDarkMode ? 'text-slate-300' : 'text-gray-600'

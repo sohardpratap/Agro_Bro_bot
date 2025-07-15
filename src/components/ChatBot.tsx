@@ -90,48 +90,20 @@ const ChatBot: React.FC = () => {
     });
     
     try {
-      const savedConversations = storage.get('conversations');
+      // Clear all conversations for now
+      storage.remove('conversations');
+      storage.remove('current-conversation');
+      
       const savedSettings = storage.get('settings');
-      const savedCurrentId = storage.get('current-conversation');
 
       if (savedSettings) {
         setSettings(savedSettings);
       }
 
-      if (savedConversations && Array.isArray(savedConversations)) {
-        const parsedConversations = savedConversations.map((conv: any) => ({
-          ...conv,
-          id: conv.id || Date.now().toString(),
-          title: conv.title || 'Untitled Conversation',
-          createdAt: conv.createdAt ? new Date(conv.createdAt) : new Date(),
-          updatedAt: conv.updatedAt ? new Date(conv.updatedAt) : new Date(),
-          messages: Array.isArray(conv.messages) ? conv.messages.map((msg: any) => ({
-            ...msg,
-            id: msg.id || Date.now().toString(),
-            text: msg.text || '',
-            sender: msg.sender === 'ai' || msg.sender === 'user' ? msg.sender : 'user',
-            timestamp: msg.timestamp ? new Date(msg.timestamp) : new Date()
-          })) : []
-        }));
-        setConversations(parsedConversations);
-        
-        // Only auto-select conversation if user explicitly had one selected
-        if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
-          setCurrentConversationId(savedCurrentId);
-          const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
-          if (currentConv) {
-            setMessages(currentConv.messages);
-          }
-        } else {
-          // Show welcome screen instead of auto-selecting first conversation
-          setCurrentConversationId(null);
-          setMessages([]);
-        }
-      } else {
-        // Show welcome screen for new users
-        setCurrentConversationId(null);
-        setMessages([]);
-      }
+      // Always start with welcome screen
+      setConversations([]);
+      setCurrentConversationId(null);
+      setMessages([]);
     } catch (error) {
       console.error('Error loading saved data:', error);
       analytics.trackError(error as Error, 'data_loading');

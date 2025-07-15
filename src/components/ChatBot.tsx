@@ -33,8 +33,39 @@ const ChatBot: React.FC = () => {
   });
   
   // Derive dark mode from settings
-  const isDarkMode = settings.theme === 'dark' || 
-    (settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Update dark mode when settings change
+  useEffect(() => {
+    const updateDarkMode = () => {
+      if (settings.theme === 'dark') {
+        setIsDarkMode(true);
+      } else if (settings.theme === 'light') {
+        setIsDarkMode(false);
+      } else if (settings.theme === 'auto') {
+        setIsDarkMode(window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+    };
+
+    updateDarkMode();
+
+    // Listen for system theme changes when in auto mode
+    if (settings.theme === 'auto') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = () => updateDarkMode();
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+  }, [settings.theme]);
+
+  // Apply dark mode class to document
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

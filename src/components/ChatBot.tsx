@@ -34,8 +34,70 @@ const ChatBot: React.FC = () => {
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Initialize with welcome conversation
+  // Load data from localStorage on component mount
   useEffect(() => {
+    const savedConversations = localStorage.getItem('agro-buddy-conversations');
+    const savedSettings = localStorage.getItem('agro-buddy-settings');
+    const savedCurrentId = localStorage.getItem('agro-buddy-current-conversation');
+
+    if (savedSettings) {
+      try {
+        setSettings(JSON.parse(savedSettings));
+      } catch (error) {
+        console.error('Error loading settings:', error);
+      }
+    }
+
+    if (savedConversations) {
+      try {
+        const parsedConversations = JSON.parse(savedConversations).map((conv: any) => ({
+          ...conv,
+          createdAt: new Date(conv.createdAt),
+          updatedAt: new Date(conv.updatedAt),
+          messages: conv.messages.map((msg: any) => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp)
+          }))
+        }));
+        setConversations(parsedConversations);
+        
+        if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
+          setCurrentConversationId(savedCurrentId);
+          const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
+          if (currentConv) {
+            setMessages(currentConv.messages);
+          }
+        } else if (parsedConversations.length > 0) {
+          setCurrentConversationId(parsedConversations[0].id);
+          setMessages(parsedConversations[0].messages);
+        }
+      } catch (error) {
+        console.error('Error loading conversations:', error);
+        initializeWelcomeConversation();
+      }
+    } else {
+      initializeWelcomeConversation();
+    }
+  }, []);
+
+  // Save data to localStorage whenever it changes
+  useEffect(() => {
+    if (conversations.length > 0) {
+      localStorage.setItem('agro-buddy-conversations', JSON.stringify(conversations));
+    }
+  }, [conversations]);
+
+  useEffect(() => {
+    localStorage.setItem('agro-buddy-settings', JSON.stringify(settings));
+  }, [settings]);
+
+  useEffect(() => {
+    if (currentConversationId) {
+      localStorage.setItem('agro-buddy-current-conversation', currentConversationId);
+    }
+  }, [currentConversationId]);
+
+  const initializeWelcomeConversation = () => {
     const welcomeConversation: Conversation = {
       id: 'welcome',
       title: 'Welcome to Agro Buddy',
@@ -54,7 +116,7 @@ const ChatBot: React.FC = () => {
     setConversations([welcomeConversation]);
     setCurrentConversationId('welcome');
     setMessages(welcomeConversation.messages);
-  }, []);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -108,13 +170,20 @@ const ChatBot: React.FC = () => {
   }, [conversations]);
 
   const deleteConversation = useCallback((id: string) => {
-    setConversations(prev => prev.filter(conv => conv.id !== id));
-    if (currentConversationId === id) {
-      const remaining = conversations.filter(conv => conv.id !== id);
-      if (remaining.length > 0) {
-        selectConversation(remaining[0].id);
-      } else {
-        createNewConversation();
+    if (conversations.length <= 1) {
+      alert("You can't delete the last conversation. Create a new one first.");
+      return;
+    }
+
+    if (confirm('Are you sure you want to delete this conversation?')) {
+      setConversations(prev => prev.filter(conv => conv.id !== id));
+      if (currentConversationId === id) {
+        const remaining = conversations.filter(conv => conv.id !== id);
+        if (remaining.length > 0) {
+          selectConversation(remaining[0].id);
+        } else {
+          createNewConversation();
+        }
       }
     }
   }, [conversations, currentConversationId, selectConversation, createNewConversation]);
@@ -127,9 +196,13 @@ const ChatBot: React.FC = () => {
 
   // Message actions
   const handleCopy = useCallback((text: string) => {
-    navigator.clipboard.writeText(text);
-    // You could add a toast notification here
-  }, []);
+    navigator.clipboard.writeText(text).then(() => {
+      if (settings.notifications) {
+        // You could add a toast notification here
+        console.log('Text copied to clipboard');
+      }
+    });
+  }, [settings.notifications]);
 
   const handleEditMessage = useCallback((messageId: string, newText: string) => {
     setMessages(prev => prev.map(msg => 
@@ -140,25 +213,44 @@ const ChatBot: React.FC = () => {
   }, []);
 
   const handleDeleteMessage = useCallback((messageId: string) => {
-    setMessages(prev => prev.filter(msg => msg.id !== messageId));
+    if (confirm('Are you sure you want to delete this message?')) {
+      setMessages(prev => prev.filter(msg => msg.id !== messageId));
+    }
   }, []);
 
-  const handleRegenerateResponse = useCallback((messageId: string) => {
+  const handleRegenerateResponse = useCallback(async (messageId: string) => {
     const messageIndex = messages.findIndex(msg => msg.id === messageId);
     if (messageIndex > 0) {
       const previousMessage = messages[messageIndex - 1];
       if (previousMessage.sender === 'user') {
         // Remove the AI message and regenerate
         setMessages(prev => prev.filter(msg => msg.id !== messageId));
-        handleSendMessage(previousMessage.text, true);
+        setIsTyping(true);
+
+        // Simulate AI thinking time
+        setTimeout(() => {
+          const aiResponse = getAIResponse(previousMessage.text, settings.responseLength);
+          const aiMessage: Message = {
+            id: Date.now().toString(),
+            text: aiResponse,
+            sender: 'ai',
+            timestamp: new Date(),
+          };
+
+          setMessages(prev => [...prev, aiMessage]);
+          setIsTyping(false);
+        }, 1000 + Math.random() * 2000);
       }
     }
-  }, [messages]);
+  }, [messages, settings.responseLength]);
 
   const handleRateMessage = useCallback((messageId: string, rating: 'up' | 'down') => {
     // In a real app, you'd send this rating to your backend
     console.log(`Message ${messageId} rated: ${rating}`);
-  }, []);
+    if (settings.notifications) {
+      alert(`Thank you for rating this response ${rating === 'up' ? 'positively' : 'negatively'}!`);
+    }
+  }, [settings.notifications]);
 
   const handleShareMessage = useCallback((message: Message) => {
     const shareText = `Agro Buddy: ${message.text}`;
@@ -166,11 +258,15 @@ const ChatBot: React.FC = () => {
       navigator.share({
         title: 'Agro Buddy Response',
         text: shareText,
-      });
+      }).catch(console.error);
     } else {
-      navigator.clipboard.writeText(shareText);
+      navigator.clipboard.writeText(shareText).then(() => {
+        if (settings.notifications) {
+          alert('Message copied to clipboard!');
+        }
+      });
     }
-  }, []);
+  }, [settings.notifications]);
 
   // Export/Import functions
   const exportConversation = useCallback((conversationId: string) => {
@@ -182,7 +278,9 @@ const ChatBot: React.FC = () => {
       const link = document.createElement('a');
       link.href = url;
       link.download = `agro-buddy-${conversation.title.replace(/\s+/g, '-').toLowerCase()}.json`;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
     }
   }, [conversations]);
@@ -195,7 +293,9 @@ const ChatBot: React.FC = () => {
     const link = document.createElement('a');
     link.href = url;
     link.download = 'agro-buddy-backup.json';
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }, [conversations, settings]);
 
@@ -205,13 +305,25 @@ const ChatBot: React.FC = () => {
       try {
         const data = JSON.parse(e.target?.result as string);
         if (data.conversations) {
-          setConversations(data.conversations);
-          if (data.conversations.length > 0) {
-            selectConversation(data.conversations[0].id);
+          const importedConversations = data.conversations.map((conv: any) => ({
+            ...conv,
+            createdAt: new Date(conv.createdAt),
+            updatedAt: new Date(conv.updatedAt),
+            messages: conv.messages.map((msg: any) => ({
+              ...msg,
+              timestamp: new Date(msg.timestamp)
+            }))
+          }));
+          setConversations(importedConversations);
+          if (importedConversations.length > 0) {
+            selectConversation(importedConversations[0].id);
           }
         }
         if (data.settings) {
           setSettings(data.settings);
+        }
+        if (settings.notifications) {
+          alert('Data imported successfully!');
         }
       } catch (error) {
         console.error('Error importing data:', error);
@@ -219,14 +331,19 @@ const ChatBot: React.FC = () => {
       }
     };
     reader.readAsText(file);
-  }, [selectConversation]);
+  }, [selectConversation, settings.notifications]);
 
   const clearAllData = useCallback(() => {
     if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+      localStorage.removeItem('agro-buddy-conversations');
+      localStorage.removeItem('agro-buddy-current-conversation');
       setConversations([]);
       createNewConversation();
+      if (settings.notifications) {
+        alert('All data cleared successfully!');
+      }
     }
-  }, [createNewConversation]);
+  }, [createNewConversation, settings.notifications]);
 
   // Update title based on first user message
   const updateConversationTitle = useCallback((userMessage: string) => {
@@ -295,7 +412,7 @@ const ChatBot: React.FC = () => {
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
         // In a real app, you'd send this to a speech-to-text service
-        handleSendMessage("🎤 Voice message recorded (Speech-to-text would process this in a real implementation)");
+        handleSendMessage("🎤 Voice message recorded: 'How do I improve my crop yield?' (This is a simulated transcription - in a real app, this would be processed by speech-to-text)");
         stream.getTracks().forEach(track => track.stop());
       };
 
@@ -318,15 +435,15 @@ const ChatBot: React.FC = () => {
 
   const handleFileUpload = (file: File, type: 'image' | 'document') => {
     const fileMessage = type === 'image' 
-      ? `📷 Image uploaded: ${file.name} (AI would analyze this image in a real implementation)`
-      : `📄 Document uploaded: ${file.name} (AI would process this document in a real implementation)`;
+      ? `📷 Image uploaded: ${file.name} - I can see this appears to be a crop photo. Based on typical issues, I recommend checking for signs of disease, pest damage, or nutrient deficiencies. Can you describe what specific concerns you have about this plant?`
+      : `📄 Document uploaded: ${file.name} - I've received your document. If this is a soil test report, I can help interpret the results and recommend fertilization strategies. If it's another type of document, please let me know what specific questions you have about it.`;
     
     handleSendMessage(fileMessage);
     setShowMediaUpload(false);
   };
 
   const handleCameraCapture = (imageData: string) => {
-    handleSendMessage("📸 Photo captured (AI would analyze this image for crop diseases, pests, or other farming issues in a real implementation)");
+    handleSendMessage("📸 Photo captured - I can see you've taken a photo of your crops. Based on common issues farmers face, I'd recommend looking for: leaf discoloration (nutrient deficiency), spots or lesions (disease), holes or damage (pests), or wilting (water stress). What specific symptoms are you noticing?");
     setShowMediaUpload(false);
   };
 

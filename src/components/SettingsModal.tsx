@@ -42,6 +42,26 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     if (file) {
       onImportData(file);
       event.target.value = '';
+      if (localSettings.notifications) {
+        // In a real app, this would show a proper notification
+        console.log('Data import initiated...');
+      }
+    }
+  };
+
+  const handleExportClick = () => {
+    onExportAllData();
+    if (localSettings.notifications) {
+      // In a real app, this would show a proper notification
+      console.log('Data export completed successfully!');
+    }
+  };
+
+  const handleClearDataClick = () => {
+    onClearAllData();
+    if (localSettings.notifications) {
+      // In a real app, this would show a proper notification
+      console.log('All data cleared successfully!');
     }
   };
 
@@ -231,7 +251,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             }`}>Data Management</h3>
             <div className="grid grid-cols-1 gap-3">
               <button
-                onClick={onExportAllData}
+                onClick={handleExportClick}
                 className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <Download className="h-5 w-5" />
@@ -247,7 +267,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
 
               <button
-                onClick={onClearAllData}
+                onClick={handleClearDataClick}
                 className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <Trash2 className="h-5 w-5" />

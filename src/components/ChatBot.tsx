@@ -6,8 +6,13 @@ import QuickActions from './QuickActions';
 import MediaUpload from './MediaUpload';
 import Sidebar from './Sidebar';
 import SettingsModal from './SettingsModal';
+import WelcomeScreen from './WelcomeScreen';
+import NotificationToast from './NotificationToast';
 import { Message, Conversation, UserSettings } from '../types/chat';
 import { getAIResponse } from '../utils/aiResponses';
+import { analytics } from '../utils/analytics';
+import { storage } from '../utils/storage';
+import { NotificationManager } from '../utils/notifications';
 
 const ChatBot: React.FC = () => {
   // Settings - must be declared first
@@ -71,64 +76,66 @@ const ChatBot: React.FC = () => {
 
   // Load data from localStorage on component mount
   useEffect(() => {
-    const savedConversations = localStorage.getItem('agro-buddy-conversations');
-    const savedSettings = localStorage.getItem('agro-buddy-settings');
-    const savedCurrentId = localStorage.getItem('agro-buddy-current-conversation');
+    // Initialize storage migration
+    storage.migrate();
+    
+    // Request notification permission
+    NotificationManager.requestPermission();
+    
+    const savedConversations = storage.get('conversations');
+    const savedSettings = storage.get('settings');
+    const savedCurrentId = storage.get('current-conversation');
 
     if (savedSettings) {
-      try {
-        setSettings(JSON.parse(savedSettings));
-      } catch (error) {
-        console.error('Error loading settings:', error);
-      }
+      setSettings(savedSettings);
     }
 
     if (savedConversations) {
-      try {
-        const parsedConversations = JSON.parse(savedConversations).map((conv: any) => ({
-          ...conv,
-          createdAt: new Date(conv.createdAt),
-          updatedAt: new Date(conv.updatedAt),
-          messages: conv.messages.map((msg: any) => ({
-            ...msg,
-            timestamp: new Date(msg.timestamp)
-          }))
-        }));
-        setConversations(parsedConversations);
-        
-        if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
-          setCurrentConversationId(savedCurrentId);
-          const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
-          if (currentConv) {
-            setMessages(currentConv.messages);
-          }
-        } else if (parsedConversations.length > 0) {
-          setCurrentConversationId(parsedConversations[0].id);
-          setMessages(parsedConversations[0].messages);
+      const parsedConversations = savedConversations.map((conv: any) => ({
+        ...conv,
+        createdAt: new Date(conv.createdAt),
+        updatedAt: new Date(conv.updatedAt),
+        messages: conv.messages.map((msg: any) => ({
+          ...msg,
+          timestamp: new Date(msg.timestamp)
+        }))
+      }));
+      setConversations(parsedConversations);
+      
+      if (savedCurrentId && parsedConversations.find((c: Conversation) => c.id === savedCurrentId)) {
+        setCurrentConversationId(savedCurrentId);
+        const currentConv = parsedConversations.find((c: Conversation) => c.id === savedCurrentId);
+        if (currentConv) {
+          setMessages(currentConv.messages);
         }
-      } catch (error) {
-        console.error('Error loading conversations:', error);
-        initializeWelcomeConversation();
+      } else if (parsedConversations.length > 0) {
+        setCurrentConversationId(parsedConversations[0].id);
+        setMessages(parsedConversations[0].messages);
       }
     } else {
-      initializeWelcomeConversation();
+      // Show welcome screen for new users
+      setCurrentConversationId(null);
+      setMessages([]);
     }
+    
+    // Track app initialization
+    analytics.track('app_initialized', 'system');
   }, []);
 
   // Save data to localStorage whenever it changes
   useEffect(() => {
     if (conversations.length > 0) {
-      localStorage.setItem('agro-buddy-conversations', JSON.stringify(conversations));
+      storage.set('conversations', conversations, { compress: true });
     }
   }, [conversations]);
 
   useEffect(() => {
-    localStorage.setItem('agro-buddy-settings', JSON.stringify(settings));
+    storage.set('settings', settings);
   }, [settings]);
 
   useEffect(() => {
     if (currentConversationId) {
-      localStorage.setItem('agro-buddy-current-conversation', currentConversationId);
+      storage.set('current-conversation', currentConversationId);
     }
   }, [currentConversationId]);
 
@@ -175,6 +182,8 @@ const ChatBot: React.FC = () => {
 
   // Conversation management
   const createNewConversation = useCallback(() => {
+    analytics.trackConversationStart();
+    
     const newConversation: Conversation = {
       id: Date.now().toString(),
       title: 'New Conversation',
@@ -205,25 +214,26 @@ const ChatBot: React.FC = () => {
   }, [conversations]);
 
   const deleteConversation = useCallback((id: string) => {
-    if (conversations.length <= 1) {
-      alert("You can't delete the last conversation. Create a new one first.");
-      return;
-    }
-
     if (confirm('Are you sure you want to delete this conversation?')) {
+      analytics.track('conversation_deleted', 'data_management');
+      
       setConversations(prev => prev.filter(conv => conv.id !== id));
       if (currentConversationId === id) {
         const remaining = conversations.filter(conv => conv.id !== id);
         if (remaining.length > 0) {
           selectConversation(remaining[0].id);
         } else {
-          createNewConversation();
+          // Show welcome screen when no conversations exist
+          setCurrentConversationId(null);
+          setMessages([]);
         }
       }
     }
   }, [conversations, currentConversationId, selectConversation, createNewConversation]);
 
   const renameConversation = useCallback((id: string, newTitle: string) => {
+    analytics.track('conversation_renamed', 'data_management');
+    
     setConversations(prev => prev.map(conv => 
       conv.id === id ? { ...conv, title: newTitle, updatedAt: new Date() } : conv
     ));
@@ -231,9 +241,16 @@ const ChatBot: React.FC = () => {
 
   // Message actions
   const handleCopy = useCallback((text: string) => {
+    analytics.trackFeatureUsed('copy_message');
+    
     navigator.clipboard.writeText(text).then(() => {
       if (settings.notifications) {
-        console.log('Text copied to clipboard');
+        NotificationManager.getInstance().show({
+          title: 'Copied!',
+          message: 'Text copied to clipboard',
+          type: 'success',
+          duration: 2000
+        });
       }
     });
   }, [settings.notifications]);
@@ -248,6 +265,7 @@ const ChatBot: React.FC = () => {
 
   const handleDeleteMessage = useCallback((messageId: string) => {
     if (confirm('Are you sure you want to delete this message?')) {
+      analytics.track('message_deleted', 'data_management');
       setMessages(prev => prev.filter(msg => msg.id !== messageId));
     }
   }, []);
@@ -277,13 +295,20 @@ const ChatBot: React.FC = () => {
   }, [messages, settings.responseLength]);
 
   const handleRateMessage = useCallback((messageId: string, rating: 'up' | 'down') => {
-    console.log(`Message ${messageId} rated: ${rating}`);
+    analytics.track('message_rated', 'feedback', { rating });
+    
     if (settings.notifications) {
-      alert(`Thank you for rating this response ${rating === 'up' ? 'positively' : 'negatively'}!`);
+      NotificationManager.getInstance().show({
+        title: 'Thank you!',
+        message: `Your ${rating === 'up' ? 'positive' : 'negative'} feedback helps improve our responses`,
+        type: 'success'
+      });
     }
   }, [settings.notifications]);
 
   const handleShareMessage = useCallback((message: Message) => {
+    analytics.trackFeatureUsed('share_message');
+    
     const shareText = `Agro Buddy: ${message.text}`;
     if (navigator.share) {
       navigator.share({
@@ -293,7 +318,11 @@ const ChatBot: React.FC = () => {
     } else {
       navigator.clipboard.writeText(shareText).then(() => {
         if (settings.notifications) {
-          alert('Message copied to clipboard!');
+          NotificationManager.getInstance().show({
+            title: 'Shared!',
+            message: 'Message copied to clipboard',
+            type: 'success'
+          });
         }
       });
     }
@@ -301,6 +330,8 @@ const ChatBot: React.FC = () => {
 
   // Export/Import functions
   const exportConversation = useCallback((conversationId: string) => {
+    analytics.trackExport('conversation');
+    
     const conversation = conversations.find(conv => conv.id === conversationId);
     if (conversation) {
       const dataStr = JSON.stringify(conversation, null, 2);
@@ -313,10 +344,20 @@ const ChatBot: React.FC = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+      
+      if (settings.notifications) {
+        NotificationManager.getInstance().show({
+          title: 'Export Complete',
+          message: 'Conversation exported successfully',
+          type: 'success'
+        });
+      }
     }
   }, [conversations]);
 
   const exportAllData = useCallback(() => {
+    analytics.trackExport('all_data');
+    
     const data = { conversations, settings };
     const dataStr = JSON.stringify(data, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -328,9 +369,19 @@ const ChatBot: React.FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    
+    if (settings.notifications) {
+      NotificationManager.getInstance().show({
+        title: 'Backup Complete',
+        message: 'All data exported successfully',
+        type: 'success'
+      });
+    }
   }, [conversations, settings]);
 
   const importData = useCallback((file: File) => {
+    analytics.track('data_import_started', 'data_management');
+    
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
@@ -353,12 +404,24 @@ const ChatBot: React.FC = () => {
         if (data.settings) {
           setSettings(data.settings);
         }
+        
+        analytics.trackImport(true);
         if (settings.notifications) {
-          alert('Data imported successfully!');
+          NotificationManager.getInstance().show({
+            title: 'Import Complete',
+            message: 'Data imported successfully',
+            type: 'success'
+          });
         }
       } catch (error) {
-        console.error('Error importing data:', error);
-        alert('Error importing data. Please check the file format.');
+        analytics.trackImport(false);
+        analytics.trackError(error as Error, 'data_import');
+        
+        NotificationManager.getInstance().show({
+          title: 'Import Failed',
+          message: 'Error importing data. Please check the file format.',
+          type: 'error'
+        });
       }
     };
     reader.readAsText(file);
@@ -366,15 +429,22 @@ const ChatBot: React.FC = () => {
 
   const clearAllData = useCallback(() => {
     if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
-      localStorage.removeItem('agro-buddy-conversations');
-      localStorage.removeItem('agro-buddy-current-conversation');
+      analytics.track('data_cleared', 'data_management');
+      
+      storage.clear();
       setConversations([]);
-      createNewConversation();
+      setCurrentConversationId(null);
+      setMessages([]);
+      
       if (settings.notifications) {
-        alert('All data cleared successfully!');
+        NotificationManager.getInstance().show({
+          title: 'Data Cleared',
+          message: 'All data cleared successfully',
+          type: 'success'
+        });
       }
     }
-  }, [createNewConversation, settings.notifications]);
+  }, [settings.notifications]);
 
   // Update title based on first user message
   const updateConversationTitle = useCallback((userMessage: string) => {
@@ -391,6 +461,18 @@ const ChatBot: React.FC = () => {
 
   const handleSendMessage = async (text: string) => {
     if (!text.trim()) return;
+
+    // Create new conversation if none exists
+    if (!currentConversationId) {
+      createNewConversation();
+      // Wait for state update
+      setTimeout(() => {
+        handleSendMessage(text);
+      }, 100);
+      return;
+    }
+
+    analytics.trackMessageSent(text.length, text.includes('📷') || text.includes('📄') || text.includes('🎤'));
 
     updateConversationTitle(text);
 
@@ -430,6 +512,8 @@ const ChatBot: React.FC = () => {
 
   const startRecording = async () => {
     try {
+      analytics.trackFeatureUsed('voice_recording');
+      
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
       const audioChunks: BlobPart[] = [];
@@ -448,8 +532,13 @@ const ChatBot: React.FC = () => {
       setMediaRecorder(recorder);
       setIsRecording(true);
     } catch (error) {
-      console.error('Error accessing microphone:', error);
-      alert('Unable to access microphone. Please check your permissions.');
+      analytics.trackError(error as Error, 'microphone_access');
+      
+      NotificationManager.getInstance().show({
+        title: 'Microphone Error',
+        message: 'Unable to access microphone. Please check your permissions.',
+        type: 'error'
+      });
     }
   };
 
@@ -462,6 +551,8 @@ const ChatBot: React.FC = () => {
   };
 
   const handleFileUpload = (file: File, type: 'image' | 'document') => {
+    analytics.trackFeatureUsed(`file_upload_${type}`);
+    
     const fileMessage = type === 'image' 
       ? `📷 Image uploaded: ${file.name} - I can see this appears to be a crop photo. Based on typical issues, I recommend checking for signs of disease, pest damage, or nutrient deficiencies. Can you describe what specific concerns you have about this plant?`
       : `📄 Document uploaded: ${file.name} - I've received your document. If this is a soil test report, I can help interpret the results and recommend fertilization strategies. If it's another type of document, please let me know what specific questions you have about it.`;
@@ -471,6 +562,8 @@ const ChatBot: React.FC = () => {
   };
 
   const handleCameraCapture = (imageData: string) => {
+    analytics.trackFeatureUsed('camera_capture');
+    
     handleSendMessage("📸 Photo captured - I can see you've taken a photo of your crops. Based on common issues farmers face, I'd recommend looking for: leaf discoloration (nutrient deficiency), spots or lesions (disease), holes or damage (pests), or wilting (water stress). What specific symptoms are you noticing?");
     setShowMediaUpload(false);
   };
@@ -563,30 +656,36 @@ const ChatBot: React.FC = () => {
         </div>
 
         {/* Chat Messages */}
-        <div className={`flex-1 overflow-y-auto p-6 space-y-4 transition-all duration-300 ${
-          isDarkMode 
-            ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' 
-            : 'bg-gradient-to-br from-gray-50 via-white to-gray-50'
-        }`}>
-          {messages.map((message) => (
-            <MessageBubble 
-              key={message.id} 
-              message={message}
-              onCopy={handleCopy}
-              onEdit={handleEditMessage}
-              onDelete={handleDeleteMessage}
-              onRegenerate={handleRegenerateResponse}
-              onRate={handleRateMessage}
-              onShare={handleShareMessage}
-              isDarkMode={isDarkMode}
-            />
-          ))}
-          {isTyping && <TypingIndicator isDarkMode={isDarkMode} />}
-          <div ref={messagesEndRef} />
-        </div>
+        {currentConversationId && messages.length > 0 ? (
+          <div className={`flex-1 overflow-y-auto p-6 space-y-4 transition-all duration-300 ${
+            isDarkMode 
+              ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' 
+              : 'bg-gradient-to-br from-gray-50 via-white to-gray-50'
+          }`}>
+            {messages.map((message) => (
+              <MessageBubble 
+                key={message.id} 
+                message={message}
+                onCopy={handleCopy}
+                onEdit={handleEditMessage}
+                onDelete={handleDeleteMessage}
+                onRegenerate={handleRegenerateResponse}
+                onRate={handleRateMessage}
+                onShare={handleShareMessage}
+                isDarkMode={isDarkMode}
+              />
+            ))}
+            {isTyping && <TypingIndicator isDarkMode={isDarkMode} />}
+            <div ref={messagesEndRef} />
+          </div>
+        ) : (
+          <WelcomeScreen onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
+        )}
 
         {/* Quick Actions */}
-        <QuickActions onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
+        {currentConversationId && messages.length > 0 && (
+          <QuickActions onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
+        )}
 
         {/* Input Area */}
         <div className={`backdrop-blur-sm border-t p-4 transition-all duration-300 ${
@@ -678,6 +777,9 @@ const ChatBot: React.FC = () => {
         onClearAllData={clearAllData}
         isDarkMode={isDarkMode}
       />
+      
+      {/* Notification Toast */}
+      <NotificationToast isDarkMode={isDarkMode} />
     </div>
   );
 };

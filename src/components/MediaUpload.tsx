@@ -71,6 +71,24 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
     onClose();
   };
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const files = Array.from(e.dataTransfer.files);
+    const file = files[0];
+    
+    if (file) {
+      const type = file.type.startsWith('image/') ? 'image' : 'document';
+      onFileUpload(file, type);
+    }
+  };
+
   return (
     <div className={`mb-4 p-6 rounded-2xl border backdrop-blur-sm transition-all duration-300 ${
       isDarkMode
@@ -129,6 +147,8 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
         <div className="grid grid-cols-2 gap-4">
           <button
             onClick={() => fileInputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
             className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-2xl transition-all duration-200 ${
               isDarkMode
                 ? 'border-slate-600 hover:border-emerald-500 hover:bg-slate-600/50'
@@ -140,7 +160,7 @@ const MediaUpload: React.FC<MediaUploadProps> = ({ onFileUpload, onCameraCapture
             }`} />
             <span className={`text-sm font-medium ${
               isDarkMode ? 'text-slate-300' : 'text-gray-700'
-            }`}>Upload File</span>
+            }`}>Upload or Drop File</span>
             <span className={`text-xs mt-1 ${
               isDarkMode ? 'text-slate-500' : 'text-gray-400'
             }`}>Images, PDFs, Documents</span>

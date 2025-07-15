@@ -227,8 +227,15 @@ const Sidebar: React.FC<SidebarProps> = ({
             <MessageSquare className={`h-12 w-12 mx-auto mb-3 ${
               isDarkMode ? 'text-slate-600' : 'text-gray-300'
             }`} />
-            <p className="text-sm font-medium">No conversations found</p>
-            <p className="text-xs mt-1">Start a new conversation to get started</p>
+            <p className="text-sm font-medium">
+              {searchTerm || filter !== 'all' ? 'No conversations found' : 'No conversations yet'}
+            </p>
+            <p className="text-xs mt-1">
+              {searchTerm || filter !== 'all' 
+                ? 'Try adjusting your search or filter' 
+                : 'Start asking questions to begin your farming journey'
+              }
+            </p>
           </div>
         ) : (
           <div className="space-y-2 p-2">

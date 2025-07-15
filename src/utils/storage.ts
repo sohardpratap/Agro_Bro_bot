@@ -49,20 +49,36 @@ export class StorageManager {
       let item = localStorage.getItem(this.prefix + key);
       if (!item) return defaultValue;
 
-      // Handle legacy data without encryption/compression
-      if (!item.startsWith('{')) {
-        item = this.decrypt(item);
+      let parsedItem;
+      
+      // Try to parse as JSON first (new format)
+      try {
+        parsedItem = JSON.parse(item);
+      } catch {
+        // If JSON parsing fails, try to decrypt (legacy encrypted format)
+        const decrypted = this.decrypt(item);
+        if (decrypted === null) {
+          // If decryption also fails, return default value
+          console.warn(`Failed to parse stored data for key: ${key}`);
+          return defaultValue;
+        }
+        
+        try {
+          parsedItem = JSON.parse(decrypted);
+        } catch {
+          // If decrypted data is also not valid JSON, return default value
+          console.warn(`Failed to parse decrypted data for key: ${key}`);
+          return defaultValue;
+        }
       }
 
-      const parsed = JSON.parse(item);
-      
       // Check TTL
-      if (parsed.ttl && Date.now() - parsed.timestamp > parsed.ttl) {
+      if (parsedItem.ttl && Date.now() - parsedItem.timestamp > parsedItem.ttl) {
         this.remove(key);
         return defaultValue;
       }
 
-      return parsed.value;
+      return parsedItem.value;
     } catch (error) {
       console.error('Storage get error:', error);
       return defaultValue;
@@ -149,7 +165,7 @@ export class StorageManager {
     try {
       return atob(data);
     } catch {
-      return data; // Return as-is if not encrypted
+      return null; // Return null if decryption fails
     }
   }
 

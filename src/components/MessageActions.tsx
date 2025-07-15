@@ -88,7 +88,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({
           onMouseEnter={() => setShowActions(true)}
           onMouseLeave={() => setShowActions(false)}
         >
-          <p className={`text-sm whitespace-pre-wrap leading-relaxed ${
+          <p className={`text-sm sm:text-base whitespace-pre-wrap leading-relaxed ${
             isAI 
               ? isDarkMode ? 'text-slate-100' : 'text-gray-800'
               : 'text-white'
@@ -97,73 +97,73 @@ const MessageActions: React.FC<MessageActionsProps> = ({
           </p>
           
           {showActions && (
-            <div className={`absolute top-0 ${isAI ? 'right-0' : 'left-0'} flex items-center space-x-1 border rounded-xl shadow-xl p-2 z-10 backdrop-blur-sm transition-all duration-200 ${
+            <div className={`absolute top-0 ${isAI ? 'right-0' : 'left-0'} flex items-center space-x-0.5 sm:space-x-1 border rounded-xl shadow-xl p-1.5 sm:p-2 z-10 backdrop-blur-sm transition-all duration-200 ${
               isDarkMode
                 ? 'bg-slate-800/90 border-slate-600'
                 : 'bg-white/90 border-gray-200'
             }`}>
               <button
                 onClick={() => onCopy(message.text)}
-                className={`p-2 rounded-lg transition-all duration-200 ${
+                className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                   isDarkMode
                     ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700'
                     : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                 }`}
                 title="Copy"
               >
-                <Copy className="h-4 w-4" />
+                <Copy className="h-3 w-3 sm:h-4 sm:w-4" />
               </button>
               
               {!isAI && (
                 <button
                   onClick={handleEdit}
-                  className={`p-2 rounded-lg transition-all duration-200 ${
+                  className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                     isDarkMode
                       ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700'
                       : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}
                   title="Edit"
                 >
-                  <Edit3 className="h-4 w-4" />
+                  <Edit3 className="h-3 w-3 sm:h-4 sm:w-4" />
                 </button>
               )}
               
               {isAI && (
                 <button
                   onClick={() => onRegenerate(message.id)}
-                  className={`p-2 rounded-lg transition-all duration-200 ${
+                  className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                     isDarkMode
                       ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700'
                       : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}
                   title="Regenerate"
                 >
-                  <RefreshCw className="h-4 w-4" />
+                  <RefreshCw className="h-3 w-3 sm:h-4 sm:w-4" />
                 </button>
               )}
               
               <button
                 onClick={() => onShare(message)}
-                className={`p-2 rounded-lg transition-all duration-200 ${
+                className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                   isDarkMode
                     ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700'
                     : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                 }`}
                 title="Share"
               >
-                <Share className="h-4 w-4" />
+                <Share className="h-3 w-3 sm:h-4 sm:w-4" />
               </button>
               
               <button
                 onClick={() => onDelete(message.id)}
-                className={`p-2 rounded-lg transition-all duration-200 ${
+                className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                   isDarkMode
                     ? 'text-slate-400 hover:text-red-400 hover:bg-slate-700'
                     : 'text-gray-500 hover:text-red-600 hover:bg-gray-100'
                 }`}
                 title="Delete"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
               </button>
               
               {isAI && (
@@ -173,25 +173,25 @@ const MessageActions: React.FC<MessageActionsProps> = ({
                   }`} />
                   <button
                     onClick={() => onRate(message.id, 'up')}
-                    className={`p-2 rounded-lg transition-all duration-200 ${
+                    className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                       isDarkMode
                         ? 'text-slate-400 hover:text-emerald-400 hover:bg-slate-700'
                         : 'text-gray-500 hover:text-emerald-600 hover:bg-gray-100'
                     }`}
                     title="Good response"
                   >
-                    <ThumbsUp className="h-4 w-4" />
+                    <ThumbsUp className="h-3 w-3 sm:h-4 sm:w-4" />
                   </button>
                   <button
                     onClick={() => onRate(message.id, 'down')}
-                    className={`p-2 rounded-lg transition-all duration-200 ${
+                    className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                       isDarkMode
                         ? 'text-slate-400 hover:text-red-400 hover:bg-slate-700'
                         : 'text-gray-500 hover:text-red-600 hover:bg-gray-100'
                     }`}
                     title="Poor response"
                   >
-                    <ThumbsDown className="h-4 w-4" />
+                    <ThumbsDown className="h-3 w-3 sm:h-4 sm:w-4" />
                   </button>
                 </>
               )}

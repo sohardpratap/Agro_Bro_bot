@@ -71,22 +71,22 @@ const QuickActions: React.FC<QuickActionsProps> = ({ onQuickAction, isDarkMode }
   };
 
   return (
-    <div className={`backdrop-blur-sm border-t p-4 transition-all duration-300 ${
+    <div className={`backdrop-blur-sm border-t p-3 sm:p-4 transition-all duration-300 ${
       isDarkMode 
         ? 'bg-slate-800/80 border-slate-700' 
         : 'bg-white/80 border-gray-200'
     }`}>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         {quickActions.map((action, index) => (
           <button
             key={index}
             onClick={() => onQuickAction(action.question)}
-            className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium border shadow-sm hover:shadow-md transform hover:scale-105 ${
+            className={`flex items-center justify-center sm:justify-start space-x-1.5 sm:space-x-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl transition-all duration-200 text-xs sm:text-sm font-medium border shadow-sm hover:shadow-md transform hover:scale-105 ${
               getColorClasses(action.color)
             }`}
           >
             {action.icon}
-            <span>{action.label}</span>
+            <span className="truncate">{action.label}</span>
           </button>
         ))}
       </div>

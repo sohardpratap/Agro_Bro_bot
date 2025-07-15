@@ -47,30 +47,30 @@ const NotificationToast: React.FC<NotificationToastProps> = ({ isDarkMode }) => 
   if (notifications.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+    <div className="fixed top-2 right-2 sm:top-4 sm:right-4 z-50 space-y-2 max-w-xs sm:max-w-sm">
       {notifications.map((notification, index) => (
         <div
           key={index}
-          className={`p-4 rounded-lg border shadow-lg backdrop-blur-sm transition-all duration-300 transform ${
+          className={`p-3 sm:p-4 rounded-lg border shadow-lg backdrop-blur-sm transition-all duration-300 transform ${
             getColorClasses(notification.type)
           }`}
         >
-          <div className="flex items-start space-x-3">
+          <div className="flex items-start space-x-2 sm:space-x-3">
             {getIcon(notification.type)}
             <div className="flex-1 min-w-0">
-              <h4 className="font-semibold text-sm">{notification.title}</h4>
-              <p className="text-sm opacity-90 mt-1">{notification.message}</p>
+              <h4 className="font-semibold text-xs sm:text-sm">{notification.title}</h4>
+              <p className="text-xs sm:text-sm opacity-90 mt-0.5 sm:mt-1">{notification.message}</p>
             </div>
             {!notification.persistent && (
               <button
                 onClick={() => NotificationManager.getInstance().remove(index.toString())}
-                className={`p-1 rounded-lg transition-colors ${
+                className={`p-0.5 sm:p-1 rounded-lg transition-colors flex-shrink-0 ${
                   isDarkMode
                     ? 'hover:bg-slate-700 text-slate-400 hover:text-slate-200'
                     : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'
                 }`}
               >
-                <X className="h-4 w-4" />
+                <X className="h-3 w-3 sm:h-4 sm:w-4" />
               </button>
             )}
           </div>

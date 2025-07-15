@@ -645,54 +645,71 @@ const ChatBot: React.FC = () => {
   return (
     <div className={`flex h-screen transition-all duration-300 ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${
       isDarkMode ? 'bg-slate-900' : 'bg-gray-50'
-    }`}>
+    } overflow-hidden`}>
       {/* Sidebar */}
-      <Sidebar
-        conversations={conversations}
-        currentConversationId={currentConversationId}
-        onNewConversation={createNewConversation}
-        onSelectConversation={selectConversation}
-        onDeleteConversation={deleteConversation}
-        onRenameConversation={renameConversation}
-        onToggleSettings={() => setShowSettings(true)}
-        onExportConversation={exportConversation}
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        isDarkMode={isDarkMode}
-      />
+      <div className={`${sidebarCollapsed ? 'hidden' : 'block'} lg:block fixed lg:relative inset-y-0 left-0 z-40 lg:z-auto transition-all duration-300`}>
+        <Sidebar
+          conversations={conversations}
+          currentConversationId={currentConversationId}
+          onNewConversation={createNewConversation}
+          onSelectConversation={selectConversation}
+          onDeleteConversation={deleteConversation}
+          onRenameConversation={renameConversation}
+          onToggleSettings={() => setShowSettings(true)}
+          onExportConversation={exportConversation}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          isDarkMode={isDarkMode}
+        />
+      </div>
+      
+      {/* Overlay for mobile sidebar */}
+      {!sidebarCollapsed && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          onClick={() => setSidebarCollapsed(true)}
+        />
+      )}
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <div className={`backdrop-blur-sm border-b p-4 transition-all duration-300 ${
+        <div className={`backdrop-blur-sm border-b px-3 py-3 sm:px-4 sm:py-4 transition-all duration-300 ${
           isDarkMode 
             ? 'bg-slate-800/80 border-slate-700 shadow-lg' 
             : 'bg-white/80 border-gray-200 shadow-sm'
         }`}>
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
               <button
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                className={`lg:hidden p-2 rounded-xl transition-all duration-200 ${
+                className={`lg:hidden p-1.5 sm:p-2 rounded-xl transition-all duration-200 flex-shrink-0 ${
                   isDarkMode
                     ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
-              <div className="bg-gradient-to-br from-emerald-500 to-green-600 p-2.5 rounded-xl shadow-lg">
-                <Leaf className="h-6 w-6 text-white" />
+              <div className="bg-gradient-to-br from-emerald-500 to-green-600 p-1.5 sm:p-2.5 rounded-xl shadow-lg flex-shrink-0">
+                <Leaf className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h1 className={`text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
                   isDarkMode 
                     ? 'from-emerald-400 to-green-400' 
                     : 'from-emerald-600 to-green-600'
-                }`}>
+                } hidden sm:block`}>
                   Agro Buddy
                 </h1>
-                <p className={`text-sm ${
+                <h1 className={`text-lg font-bold bg-gradient-to-r bg-clip-text text-transparent ${
+                  isDarkMode 
+                    ? 'from-emerald-400 to-green-400' 
+                    : 'from-emerald-600 to-green-600'
+                } sm:hidden`}>
+                  Agro Buddy
+                </h1>
+                <p className={`text-xs sm:text-sm truncate ${
                   isDarkMode ? 'text-slate-400' : 'text-gray-500'
                 }`}>
                   {currentConversation?.title || 'Your AI Farming Assistant'}
@@ -700,28 +717,28 @@ const ChatBot: React.FC = () => {
               </div>
             </div>
             
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
               <button
                 onClick={() => setIsFullscreen(!isFullscreen)}
-                className={`p-2.5 rounded-xl transition-all duration-200 ${
+                className={`p-1.5 sm:p-2.5 rounded-xl transition-all duration-200 ${
                   isDarkMode
                     ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
                 title="Toggle Fullscreen"
               >
-                {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+                {isFullscreen ? <Minimize2 className="h-4 w-4 sm:h-5 sm:w-5" /> : <Maximize2 className="h-4 w-4 sm:h-5 sm:w-5" />}
               </button>
               <button
                 onClick={createNewConversation}
-                className={`p-2.5 rounded-xl transition-all duration-200 ${
+                className={`p-1.5 sm:p-2.5 rounded-xl transition-all duration-200 ${
                   isDarkMode
                     ? 'text-slate-300 hover:bg-slate-700 hover:text-white'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
                 title="New Conversation"
               >
-                <RotateCcw className="h-5 w-5" />
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
           </div>
@@ -729,7 +746,7 @@ const ChatBot: React.FC = () => {
 
         {/* Chat Messages */}
         {currentConversationId && messages.length > 0 ? (
-          <div className={`flex-1 overflow-y-auto p-6 space-y-4 transition-all duration-300 ${
+          <div className={`flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-3 sm:space-y-4 transition-all duration-300 ${
             isDarkMode 
               ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' 
               : 'bg-gradient-to-br from-gray-50 via-white to-gray-50'
@@ -760,7 +777,7 @@ const ChatBot: React.FC = () => {
         )}
 
         {/* Input Area */}
-        <div className={`backdrop-blur-sm border-t p-4 transition-all duration-300 ${
+        <div className={`backdrop-blur-sm border-t p-3 sm:p-4 transition-all duration-300 ${
           isDarkMode 
             ? 'bg-slate-800/80 border-slate-700' 
             : 'bg-white/80 border-gray-200'
@@ -773,7 +790,103 @@ const ChatBot: React.FC = () => {
               isDarkMode={isDarkMode}
             />
           )}
-          <form onSubmit={handleSubmit} className="flex space-x-3">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
+            {/* Mobile: Buttons row */}
+            <div className="flex space-x-3 sm:hidden">
+              {/* Media Upload Button */}
+              <button
+                type="button"
+                onClick={() => setShowMediaUpload(!showMediaUpload)}
+                className={`flex-1 px-4 py-3 rounded-xl transition-all duration-200 ${
+                  showMediaUpload
+                    ? isDarkMode
+                      ? 'bg-emerald-900 text-emerald-300 shadow-lg'
+                      : 'bg-emerald-100 text-emerald-700 shadow-md'
+                    : isDarkMode
+                      ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                }`}
+              >
+                <Paperclip className="h-5 w-5 mx-auto" />
+              </button>
+
+              {/* Voice Recording Button */}
+              <button
+                type="button"
+                onClick={isRecording ? stopRecording : startRecording}
+                className={`flex-1 px-4 py-3 rounded-xl transition-all duration-200 ${
+                  isRecording 
+                    ? 'bg-red-500 text-white hover:bg-red-600 shadow-lg animate-pulse' 
+                    : isDarkMode
+                      ? 'bg-blue-900 text-blue-300 hover:bg-blue-800 hover:text-blue-200'
+                      : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:text-blue-700'
+                }`}
+              >
+                {isRecording ? <MicOff className="h-5 w-5 mx-auto" /> : <Mic className="h-5 w-5 mx-auto" />}
+              </button>
+            </div>
+
+            {/* Desktop: Inline buttons */}
+            <div className="hidden sm:flex sm:space-x-3">
+              {/* Media Upload Button */}
+              <button
+                type="button"
+                onClick={() => setShowMediaUpload(!showMediaUpload)}
+                className={`px-4 py-3 rounded-xl transition-all duration-200 ${
+                  showMediaUpload
+                    ? isDarkMode
+                      ? 'bg-emerald-900 text-emerald-300 shadow-lg'
+                      : 'bg-emerald-100 text-emerald-700 shadow-md'
+                    : isDarkMode
+                      ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                }`}
+              >
+                <Paperclip className="h-5 w-5" />
+              </button>
+
+              {/* Voice Recording Button */}
+              <button
+                type="button"
+                onClick={isRecording ? stopRecording : startRecording}
+                className={`px-4 py-3 rounded-xl transition-all duration-200 ${
+                  isRecording 
+                    ? 'bg-red-500 text-white hover:bg-red-600 shadow-lg animate-pulse' 
+                    : isDarkMode
+                      ? 'bg-blue-900 text-blue-300 hover:bg-blue-800 hover:text-blue-200'
+                      : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:text-blue-700'
+                }`}
+              >
+                {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+              </button>
+            </div>
+
+            {/* Input and Send Button Row */}
+            <div className="flex space-x-3 flex-1">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder={isRecording ? "Recording..." : "Ask me anything about farming..."}
+                className={`flex-1 px-4 sm:px-6 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base ${
+                  isDarkMode
+                    ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400 shadow-inner'
+                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500 shadow-sm'
+                }`}
+                disabled={isRecording}
+              />
+              <button
+                type="submit"
+                disabled={!inputValue.trim() || isTyping || isRecording}
+                className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 sm:px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none flex-shrink-0"
+              >
+                <Send className="h-4 w-4 sm:h-5 sm:w-5" />
+              </button>
+            </div>
+          </form>
+          
+          {/* Remove old form structure */}
+          <form onSubmit={handleSubmit} className="hidden">
             {/* Media Upload Button */}
             <button
               type="button"
@@ -828,11 +941,11 @@ const ChatBot: React.FC = () => {
           </form>
           
           {isRecording && (
-            <div className={`mt-3 flex items-center justify-center space-x-2 ${
+            <div className={`mt-3 flex items-center justify-center space-x-2 text-sm sm:text-base ${
               isDarkMode ? 'text-red-400' : 'text-red-600'
             }`}>
               <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium">Recording... Click the mic button to stop</span>
+              <span className="font-medium">Recording... Click the mic button to stop</span>
             </div>
           )}
         </div>

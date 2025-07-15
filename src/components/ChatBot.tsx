@@ -484,16 +484,22 @@ const ChatBot: React.FC = () => {
 
   // Update title based on first user message
   const updateConversationTitle = useCallback((userMessage: string) => {
-    if (currentConversationId) {
+    const conversationId = currentConversationId || Date.now().toString();
+    if (conversationId) {
       const conversation = conversations.find(conv => conv.id === currentConversationId);
       if (conversation && conversation.title === 'New Conversation') {
         const title = userMessage.length > 50 
           ? userMessage.substring(0, 50) + '...' 
           : userMessage;
-        renameConversation(currentConversationId, title);
+        renameConversation(conversationId, title);
       }
     }
   }, [currentConversationId, conversations, renameConversation]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSendMessage(inputValue);
+  };
 
   const handleSendMessage = async (text: string) => {
     if (!text || !text.trim()) return;
@@ -502,13 +508,24 @@ const ChatBot: React.FC = () => {
 
     // Create new conversation if none exists
     if (!currentConversationId) {
-      createNewConversation();
-      // Wait for state update
-      setTimeout(() => {
-        handleSendMessage(sanitizedText);
-      }, 100);
-      return;
+      const newConversation: Conversation = {
+        id: Date.now().toString(),
+        title: 'New Conversation',
+        messages: [],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      
+      setConversations(prev => [newConversation, ...prev]);
+      setCurrentConversationId(newConversation.id);
+      setMessages([]);
+      
+      // Continue with message sending in the same function call
+      analytics.trackConversationStart();
     }
+
+    // Get the current conversation ID (either existing or just created)
+    const conversationId = currentConversationId || Date.now().toString();
 
     analytics.trackMessageSent(sanitizedText.length, sanitizedText.includes('📷') || sanitizedText.includes('📄') || sanitizedText.includes('🎤'));
 
@@ -544,13 +561,16 @@ const ChatBot: React.FC = () => {
     };
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    handleSendMessage(inputValue);
+  const handleQuickAction = (question: string) => {
+    // If no conversation exists, we'll let handleSendMessage create one
+    handleSendMessage(question);
   };
 
-  const handleQuickAction = (question: string) => {
-    handleSendMessage(question);
+  // Update the initializeWelcomeConversation to not auto-create
+  const initializeWelcomeConversation = () => {
+    // Don't auto-create welcome conversation anymore
+    // Let users start fresh with their first question
+      return;
   };
 
   const startRecording = async () => {

@@ -289,4 +289,83 @@ class GeminiService {
   }
 }
 
+// Enhanced chat service for general conversations
+export class GeminiChatService {
+  private model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+  
+  async getChatResponse(userMessage: string, conversationHistory: any[] = []): Promise<string> {
+    try {
+      // Build conversation context
+      const context = this.buildConversationContext(conversationHistory);
+      
+      const prompt = `
+        You are Agro Bro, a friendly and knowledgeable AI farming assistant. You help farmers with:
+        - Crop management and cultivation
+        - Livestock care and management  
+        - Weather and seasonal planning
+        - Pest and disease control
+        - Soil health and fertilization
+        - Equipment and machinery advice
+        - Market insights and farming business
+        - Sustainable and organic farming practices
+        
+        Guidelines:
+        - Be conversational, helpful, and encouraging
+        - Provide practical, actionable advice
+        - Ask follow-up questions when helpful
+        - Use farming terminology appropriately
+        - Be supportive of farmers' challenges
+        - If asked about non-farming topics, gently redirect to farming
+        
+        Conversation History:
+        ${context}
+        
+        User Message: ${userMessage}
+        
+        Respond as Agro Bro in a natural, conversational way:
+      `;
+
+      const result = await this.model.generateContent(prompt);
+      const response = await result.response;
+      return response.text();
+      
+    } catch (error) {
+      console.error('Gemini chat error:', error);
+      
+      // Fallback responses for common greetings
+      if (this.isGreeting(userMessage)) {
+        return this.getGreetingResponse();
+      }
+      
+      return "I'm having trouble connecting right now, but I'm here to help with your farming questions! Could you try asking again?";
+    }
+  }
+  
+  private buildConversationContext(history: any[]): string {
+    if (!history || history.length === 0) return "This is the start of our conversation.";
+    
+    return history
+      .slice(-6) // Last 6 messages for context
+      .map(msg => `${msg.sender === 'user' ? 'Farmer' : 'Agro Bro'}: ${msg.text}`)
+      .join('\n');
+  }
+  
+  private isGreeting(message: string): boolean {
+    const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening'];
+    return greetings.some(greeting => 
+      message.toLowerCase().includes(greeting)
+    );
+  }
+  
+  private getGreetingResponse(): string {
+    const responses = [
+      "Hello there! 👋 I'm Agro Bro, your AI farming assistant. I'm here to help you with all your agricultural questions - from crop care to livestock management. What's on your mind today?",
+      "Hi! 🌱 Great to meet you! I'm Agro Bro, and I love helping farmers succeed. Whether you need advice on crops, animals, equipment, or anything farm-related, I'm here for you. How can I help?",
+      "Hey! 🚜 Welcome to Agro Bro! I'm your friendly farming AI assistant. I can help with everything from planting schedules to pest control, soil health to market insights. What farming challenge can I help you tackle today?"
+    ];
+    return responses[Math.floor(Math.random() * responses.length)];
+  }
+}
+
+export const geminiChatService = new GeminiChatService();
 export const geminiService = new GeminiService();

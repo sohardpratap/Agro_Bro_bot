@@ -292,8 +292,8 @@ const ChatBot: React.FC = () => {
         setMessages(prev => prev.filter(msg => msg.id !== messageId));
         setIsTyping(true);
 
-        setTimeout(() => {
-          const aiResponse = getAIResponse(previousMessage.text, settings.responseLength);
+        try {
+          const aiResponse = await getAIResponse(previousMessage.text, settings.responseLength, messages.slice(0, messageIndex - 1));
           const aiMessage: Message = {
             id: Date.now().toString(),
             text: aiResponse,
@@ -303,7 +303,17 @@ const ChatBot: React.FC = () => {
 
           setMessages(prev => [...prev, aiMessage]);
           setIsTyping(false);
-        }, 1000 + Math.random() * 2000);
+        } catch (error) {
+          console.error('Error regenerating response:', error);
+          const errorMessage: Message = {
+            id: Date.now().toString(),
+            text: "I'm having trouble generating a new response. Please try again!",
+            sender: 'ai',
+            timestamp: new Date(),
+          };
+          setMessages(prev => [...prev, errorMessage]);
+          setIsTyping(false);
+        }
       }
     }
   }, [messages, settings.responseLength]);
@@ -520,8 +530,9 @@ const ChatBot: React.FC = () => {
     setInputValue('');
     setIsTyping(true);
 
-    const responseTimeout = setTimeout(() => {
-      const aiResponse = getAIResponse(sanitizedText, settings.responseLength);
+    // Use async AI response with Gemini
+    try {
+      const aiResponse = await getAIResponse(sanitizedText, settings.responseLength, messages);
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: aiResponse,
@@ -531,12 +542,17 @@ const ChatBot: React.FC = () => {
 
       setMessages(prev => [...prev, aiMessage]);
       setIsTyping(false);
-    }, 1000 + Math.random() * 2000);
-    
-    // Cleanup timeout on component unmount
-    return () => {
-      clearTimeout(responseTimeout);
-    };
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "I'm having trouble connecting right now. Please try again in a moment!",
+        sender: 'ai',
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMessage]);
+      setIsTyping(false);
+    }
   };
 
   const handleQuickAction = (question: string) => {

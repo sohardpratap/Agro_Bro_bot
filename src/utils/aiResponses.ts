@@ -1,7 +1,7 @@
 // Comprehensive agriculture knowledge base for AI responses
-import { geminiService } from '../services/geminiService';
+import { geminiService, geminiChatService } from '../services/geminiService';
 
-export const getAIResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium'): string => {
+export const getAIResponse = async (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium', conversationHistory: any[] = []): Promise<string> => {
   // Input validation and sanitization
   if (!userInput || typeof userInput !== 'string') {
     return "I'm sorry, I didn't receive a valid question. Could you please ask me something about farming?";
@@ -13,14 +13,20 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
     return "Please ask me a question about farming, and I'll be happy to help!";
   }
   
-  const input = userInput.toLowerCase();
-  
-  // For complex queries, try to use Gemini API
-  if (input.length > 50 && !input.includes('image uploaded') && !input.includes('document uploaded')) {
-    geminiService.getGeneralAdvice(userInput)
-      .then(response => response)
-      .catch(() => null); // Fallback to existing responses if API fails
+  // Use Gemini for ALL conversations now
+  try {
+    const response = await geminiChatService.getChatResponse(sanitizedInput, conversationHistory);
+    return response;
+  } catch (error) {
+    console.error('Gemini chat service error:', error);
+    // Fallback to original logic only if Gemini fails
+    return getFallbackResponse(userInput, responseLength);
   }
+};
+
+// Fallback function for when Gemini API fails
+const getFallbackResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium'): string => {
+  const input = userInput.toLowerCase();
   
   // Validate response length parameter
   const validLengths: ('short' | 'medium' | 'detailed')[] = ['short', 'medium', 'detailed'];
@@ -237,4 +243,3 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
   
   const responses = generalResponses[safeResponseLength];
   return responses[Math.floor(Math.random() * responses.length)];
-};

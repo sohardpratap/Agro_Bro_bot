@@ -243,3 +243,4 @@ const getFallbackResponse = (userInput: string, responseLength: 'short' | 'mediu
   
   const responses = generalResponses[safeResponseLength];
   return responses[Math.floor(Math.random() * responses.length)];
+}

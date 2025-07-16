@@ -1,26 +1,33 @@
 import React from 'react';
-import { Leaf, Calculator, Stethoscope } from 'lucide-react';
+import { Calculator, Stethoscope } from 'lucide-react';
 
 interface WelcomeScreenProps {
   onQuickAction: (question: string) => void;
+  onOpenCostCalculator: () => void;
+  onOpenDiseaseIdentifier: () => void;
   isDarkMode: boolean;
 }
 
-const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onQuickAction, isDarkMode }) => {
+const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ 
+  onQuickAction, 
+  onOpenCostCalculator, 
+  onOpenDiseaseIdentifier, 
+  isDarkMode 
+}) => {
   const mainOptions = [
     {
       icon: <Calculator className="h-8 w-8" />,
       title: "Calculate Cost",
-      question: "Help me calculate farming costs for my crops",
       description: "Get detailed cost analysis for seeds, fertilizers, labor, and equipment",
-      color: 'blue'
+      color: 'blue',
+      action: onOpenCostCalculator
     },
     {
       icon: <Stethoscope className="h-8 w-8" />,
       title: "Identify Disease",
-      question: "Help me identify crop diseases and pests",
       description: "Upload photos or describe symptoms for instant diagnosis",
-      color: 'red'
+      color: 'red',
+      action: onOpenDiseaseIdentifier
     }
   ];
 
@@ -99,7 +106,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onQuickAction, isDarkMode
           {mainOptions.map((option, index) => (
             <button
               key={index}
-              onClick={() => onQuickAction(option.question)}
+              onClick={option.action}
               className={`p-4 sm:p-6 lg:p-8 rounded-2xl border text-center transition-all duration-200 hover:scale-105 hover:shadow-xl ${
                 getColorClasses(option.color)
               }`}

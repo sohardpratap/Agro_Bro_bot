@@ -7,6 +7,8 @@ import MediaUpload from './MediaUpload';
 import Sidebar from './Sidebar';
 import SettingsModal from './SettingsModal';
 import WelcomeScreen from './WelcomeScreen';
+import CostCalculator from './CostCalculator';
+import DiseaseIdentifier from './DiseaseIdentifier';
 import NotificationToast from './NotificationToast';
 import { Message, Conversation, UserSettings } from '../types/chat';
 import { getAIResponse } from '../utils/aiResponses';
@@ -39,6 +41,8 @@ const ChatBot: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [showCostCalculator, setShowCostCalculator] = useState(false);
+  const [showDiseaseIdentifier, setShowDiseaseIdentifier] = useState(false);
 
   // Update dark mode when settings change
   useEffect(() => {
@@ -768,7 +772,12 @@ const ChatBot: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
         ) : (
-          <WelcomeScreen onQuickAction={handleQuickAction} isDarkMode={isDarkMode} />
+          <WelcomeScreen 
+            onQuickAction={handleQuickAction} 
+            onOpenCostCalculator={() => setShowCostCalculator(true)}
+            onOpenDiseaseIdentifier={() => setShowDiseaseIdentifier(true)}
+            isDarkMode={isDarkMode} 
+          />
         )}
 
         {/* Quick Actions */}
@@ -965,6 +974,22 @@ const ChatBot: React.FC = () => {
       
       {/* Notification Toast */}
       <NotificationToast isDarkMode={isDarkMode} />
+      
+      {/* Cost Calculator Modal */}
+      {showCostCalculator && (
+        <CostCalculator
+          onClose={() => setShowCostCalculator(false)}
+          isDarkMode={isDarkMode}
+        />
+      )}
+      
+      {/* Disease Identifier Modal */}
+      {showDiseaseIdentifier && (
+        <DiseaseIdentifier
+          onClose={() => setShowDiseaseIdentifier(false)}
+          isDarkMode={isDarkMode}
+        />
+      )}
     </div>
   );
 };

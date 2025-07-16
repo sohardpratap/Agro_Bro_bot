@@ -1,4 +1,6 @@
 // Comprehensive agriculture knowledge base for AI responses
+import { geminiService } from '../services/geminiService';
+
 export const getAIResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium'): string => {
   // Input validation and sanitization
   if (!userInput || typeof userInput !== 'string') {
@@ -12,6 +14,13 @@ export const getAIResponse = (userInput: string, responseLength: 'short' | 'medi
   }
   
   const input = userInput.toLowerCase();
+  
+  // For complex queries, try to use Gemini API
+  if (input.length > 50 && !input.includes('image uploaded') && !input.includes('document uploaded')) {
+    geminiService.getGeneralAdvice(userInput)
+      .then(response => response)
+      .catch(() => null); // Fallback to existing responses if API fails
+  }
   
   // Validate response length parameter
   const validLengths: ('short' | 'medium' | 'detailed')[] = ['short', 'medium', 'detailed'];

@@ -9,6 +9,7 @@ import SettingsModal from './SettingsModal';
 import WelcomeScreen from './WelcomeScreen';
 import CostCalculator from './CostCalculator';
 import DiseaseIdentifier from './DiseaseIdentifier';
+import KitchenGardenGuide from './KitchenGardenGuide';
 import NotificationToast from './NotificationToast';
 import { Message, Conversation, UserSettings } from '../types/chat';
 import { getAIResponse } from '../utils/aiResponses';
@@ -43,6 +44,7 @@ const ChatBot: React.FC = () => {
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [showCostCalculator, setShowCostCalculator] = useState(false);
   const [showDiseaseIdentifier, setShowDiseaseIdentifier] = useState(false);
+  const [showKitchenGardenGuide, setShowKitchenGardenGuide] = useState(false);
 
   // Update dark mode when settings change
   useEffect(() => {
@@ -792,6 +794,7 @@ const ChatBot: React.FC = () => {
             onQuickAction={handleQuickAction} 
             onOpenCostCalculator={() => setShowCostCalculator(true)}
             onOpenDiseaseIdentifier={() => setShowDiseaseIdentifier(true)}
+            onOpenKitchenGardenGuide={() => setShowKitchenGardenGuide(true)}
             isDarkMode={isDarkMode} 
           />
         )}
@@ -1003,6 +1006,14 @@ const ChatBot: React.FC = () => {
       {showDiseaseIdentifier && (
         <DiseaseIdentifier
           onClose={() => setShowDiseaseIdentifier(false)}
+          isDarkMode={isDarkMode}
+        />
+      )}
+      
+      {/* Kitchen Garden Guide Modal */}
+      {showKitchenGardenGuide && (
+        <KitchenGardenGuide
+          onClose={() => setShowKitchenGardenGuide(false)}
           isDarkMode={isDarkMode}
         />
       )}

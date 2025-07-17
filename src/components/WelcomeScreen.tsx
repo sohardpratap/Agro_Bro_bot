@@ -1,10 +1,11 @@
 import React from 'react';
-import { Calculator, Stethoscope } from 'lucide-react';
+import { Calculator, Stethoscope, Sprout } from 'lucide-react';
 
 interface WelcomeScreenProps {
   onQuickAction: (question: string) => void;
   onOpenCostCalculator: () => void;
   onOpenDiseaseIdentifier: () => void;
+  onOpenKitchenGardenGuide: () => void;
   isDarkMode: boolean;
 }
 
@@ -12,6 +13,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onQuickAction, 
   onOpenCostCalculator, 
   onOpenDiseaseIdentifier, 
+  onOpenKitchenGardenGuide,
   isDarkMode 
 }) => {
   const mainOptions = [
@@ -28,6 +30,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       description: "Upload photos or describe symptoms for instant diagnosis",
       color: 'red',
       action: onOpenDiseaseIdentifier
+    },
+    {
+      icon: <Sprout className="h-8 w-8" />,
+      title: "Kitchen Garden Guide",
+      description: "Complete 0-100 guide for starting your home kitchen garden",
+      color: 'green',
+      action: onOpenKitchenGardenGuide
     }
   ];
 
@@ -38,7 +47,10 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         : 'bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200',
       red: isDarkMode 
         ? 'bg-red-900/50 text-red-300 hover:bg-red-800/50 border-red-700/50' 
-        : 'bg-red-50 text-red-700 hover:bg-red-100 border-red-200'
+        : 'bg-red-50 text-red-700 hover:bg-red-100 border-red-200',
+      green: isDarkMode 
+        ? 'bg-green-900/50 text-green-300 hover:bg-green-800/50 border-green-700/50' 
+        : 'bg-green-50 text-green-700 hover:bg-green-100 border-green-200'
     };
     return colorMap[color as keyof typeof colorMap] || colorMap.blue;
   };
@@ -102,7 +114,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         </div>
 
         {/* Main Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {mainOptions.map((option, index) => (
             <button
               key={index}

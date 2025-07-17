@@ -5,8 +5,8 @@ import { DataProviderService } from './dataProviders';
 const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
 
 export class EnhancedGeminiService {
-  private model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-  private visionModel = genAI.getGenerativeModel({ model: 'gemini-pro-vision' });
+  private model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  private visionModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
   private dataProvider = DataProviderService.getInstance();
 
   async calculateAccurateCost(request: any): Promise<any> {

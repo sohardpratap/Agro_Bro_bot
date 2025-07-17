@@ -58,8 +58,8 @@ export interface DiseaseIdentificationResponse {
 }
 
 class GeminiService {
-  private model = genAI.getGenerativeModel({ model: 'gemini-pro' });
-  private visionModel = genAI.getGenerativeModel({ model: 'gemini-pro-vision' });
+  private model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  private visionModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
   async calculateCost(request: CostCalculationRequest): Promise<CostCalculationResponse> {
     try {
@@ -295,7 +295,7 @@ class GeminiService {
 
 // Enhanced chat service for general conversations
 export class GeminiChatService {
-  private model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+  private model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
   
   async getChatResponse(userMessage: string, conversationHistory: any[] = []): Promise<string> {
     try {

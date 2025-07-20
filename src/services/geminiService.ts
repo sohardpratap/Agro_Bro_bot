@@ -2,10 +2,13 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Initialize Gemini AI with API key validation
 const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-if (!apiKey) {
-  throw new Error('VITE_GEMINI_API_KEY is not defined in environment variables');
+let genAI: GoogleGenerativeAI | null = null;
+
+if (apiKey && apiKey !== 'YOUR_GEMINI_API_KEY_HERE') {
+  genAI = new GoogleGenerativeAI(apiKey);
+} else {
+  console.warn('VITE_GEMINI_API_KEY is not properly configured. Please set your API key in the .env file.');
 }
-const genAI = new GoogleGenerativeAI(apiKey);
 
 export interface CostCalculationRequest {
   cropType: string;
@@ -58,10 +61,18 @@ export interface DiseaseIdentificationResponse {
 }
 
 class GeminiService {
-  private model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-  private visionModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  private model = genAI?.getGenerativeModel({ model: 'gemini-1.5-flash' }) || null;
+  private visionModel = genAI?.getGenerativeModel({ model: 'gemini-1.5-flash' }) || null;
+
+  private checkApiKey(): void {
+    if (!genAI || !this.model || !this.visionModel) {
+      throw new Error('Gemini API is not properly configured. Please set your VITE_GEMINI_API_KEY in the .env file.');
+    }
+  }
 
   async calculateCost(request: CostCalculationRequest): Promise<CostCalculationResponse> {
+    this.checkApiKey();
+    
     try {
       const prompt = `
         As an agricultural cost analysis expert, calculate detailed farming costs for:
@@ -105,6 +116,8 @@ class GeminiService {
   }
 
   async identifyDisease(request: DiseaseIdentificationRequest): Promise<DiseaseIdentificationResponse> {
+    this.checkApiKey();
+    
     try {
       let prompt = `
         As a plant pathology expert, analyze the following crop disease case:
@@ -267,6 +280,8 @@ class GeminiService {
   }
 
   async getGeneralAdvice(query: string): Promise<string> {
+    this.checkApiKey();
+    
     try {
       const prompt = `
         As an experienced agricultural advisor, provide helpful and practical advice for this farming question:
@@ -295,9 +310,17 @@ class GeminiService {
 
 // Enhanced chat service for general conversations
 export class GeminiChatService {
-  private model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  private model = genAI?.getGenerativeModel({ model: 'gemini-1.5-flash' }) || null;
+  
+  private checkApiKey(): void {
+    if (!genAI || !this.model) {
+      throw new Error('Gemini API is not properly configured. Please set your VITE_GEMINI_API_KEY in the .env file.');
+    }
+  }
   
   async getChatResponse(userMessage: string, conversationHistory: any[] = []): Promise<string> {
+    this.checkApiKey();
+    
     try {
       // Build conversation context
       const context = this.buildConversationContext(conversationHistory);

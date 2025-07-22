@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Moon, Sun, Globe, Bell, Save, Download, Upload, Trash2 } from 'lucide-react';
 import { UserSettings } from '../types/chat';
+import { translationService, supportedLanguages } from '../utils/translations';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -25,10 +26,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [localSettings, setLocalSettings] = useState<UserSettings>(settings);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const t = translationService.t;
 
   if (!isOpen) return null;
 
   const handleSave = () => {
+    translationService.setLanguage(localSettings.language);
     onUpdateSettings(localSettings);
     onClose();
   };
@@ -44,7 +47,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     // Validate file type
     if (file.type !== 'application/json') {
       NotificationManager.getInstance().show({
-        title: 'Invalid File Type',
+        title: t('invalidFileFormat'),
         message: 'Please select a JSON file',
         type: 'error'
       });
@@ -75,7 +78,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     } catch (error) {
       console.error('Error importing file:', error);
       NotificationManager.getInstance().show({
-        title: 'Import Failed',
+        title: t('importFailed'),
         message: 'Error importing file. Please try again.',
         type: 'error'
       });
@@ -87,7 +90,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       onExportAllData();
       if (localSettings.notifications) {
         NotificationManager.getInstance().show({
-          title: 'Export Complete',
+          title: t('exportComplete'),
           message: 'Data export completed successfully!',
           type: 'success'
         });
@@ -111,8 +114,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       onClearAllData();
       if (localSettings.notifications) {
         NotificationManager.getInstance().show({
-          title: 'Data Cleared',
-          message: 'All data cleared successfully!',
+          title: t('dataCleared'),
+          message: t('allDataCleared'),
           type: 'success'
         });
       }
@@ -140,7 +143,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               ? 'from-emerald-400 to-green-400' 
               : 'from-emerald-600 to-green-600'
           }`}>
-            Settings
+            {t('settings')}
           </h2>
           <button
             onClick={onClose}
@@ -166,13 +169,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <label className={`block text-sm font-medium mb-2 sm:mb-3 ${
                   isDarkMode ? 'text-slate-300' : 'text-gray-700'
                 }`}>
-                  Theme
+                  {t('theme')}
                 </label>
                 <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {[
-                    { value: 'light', label: 'Light', icon: Sun },
-                    { value: 'dark', label: 'Dark', icon: Moon },
-                    { value: 'auto', label: 'Auto', icon: Globe }
+                    { value: 'light', label: t('light'), icon: Sun },
+                    { value: 'dark', label: t('dark'), icon: Moon },
+                    { value: 'auto', label: t('auto'), icon: Globe }
                   ].map(({ value, label, icon: Icon }) => (
                     <button
                       key={value}
@@ -200,12 +203,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div>
             <h3 className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${
               isDarkMode ? 'text-slate-100' : 'text-gray-900'
-            }`}>Language & Region</h3>
+            }`}>{t('languageRegion')}</h3>
             <div>
               <label className={`block text-sm font-medium mb-1.5 sm:mb-2 ${
                 isDarkMode ? 'text-slate-300' : 'text-gray-700'
               }`}>
-                Language
+                {t('language')}
               </label>
               <select
                 value={localSettings.language}
@@ -216,12 +219,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
               >
-                <option value="en">English</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-                <option value="de">Deutsch</option>
-                <option value="hi">हिन्दी</option>
-                <option value="zh">中文</option>
+                {supportedLanguages.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeName} ({lang.name})
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -230,13 +232,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div>
             <h3 className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${
               isDarkMode ? 'text-slate-100' : 'text-gray-900'
-            }`}>Chat Preferences</h3>
+            }`}>{t('chatPreferences')}</h3>
             <div className="space-y-4 sm:space-y-6">
               <div>
                 <label className={`block text-sm font-medium mb-1.5 sm:mb-2 ${
                   isDarkMode ? 'text-slate-300' : 'text-gray-700'
                 }`}>
-                  Response Length
+                  {t('responseLength')}
                 </label>
                 <select
                   value={localSettings.responseLength}
@@ -247,9 +249,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                       : 'bg-white border-gray-300 text-gray-900'
                   }`}
                 >
-                  <option value="short">Short - Quick, concise answers</option>
-                  <option value="medium">Medium - Balanced detail</option>
-                  <option value="detailed">Detailed - Comprehensive explanations</option>
+                  <option value="short">{t('short')}</option>
+                  <option value="medium">{t('medium')}</option>
+                  <option value="detailed">{t('detailed')}</option>
                 </select>
               </div>
 
@@ -259,10 +261,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div>
                   <label className={`text-sm font-medium block ${
                     isDarkMode ? 'text-slate-300' : 'text-gray-700'
-                  }`}>Auto-save conversations</label>
+                  }`}>{t('autoSave')}</label>
                   <p className={`text-xs mt-0.5 sm:mt-1 ${
                     isDarkMode ? 'text-slate-400' : 'text-gray-500'
-                  }`}>Automatically save your chat history</p>
+                  }`}>{t('autoSaveDesc')}</p>
                 </div>
                 <button
                   onClick={() => setLocalSettings({ ...localSettings, autoSave: !localSettings.autoSave })}
@@ -284,10 +286,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div>
                   <label className={`text-sm font-medium block ${
                     isDarkMode ? 'text-slate-300' : 'text-gray-700'
-                  }`}>Notifications</label>
+                  }`}>{t('notifications')}</label>
                   <p className={`text-xs mt-0.5 sm:mt-1 ${
                     isDarkMode ? 'text-slate-400' : 'text-gray-500'
-                  }`}>Get notified about important updates</p>
+                  }`}>{t('notificationsDesc')}</p>
                 </div>
                 <button
                   onClick={() => setLocalSettings({ ...localSettings, notifications: !localSettings.notifications })}
@@ -309,14 +311,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div>
             <h3 className={`text-base sm:text-lg font-semibold mb-3 sm:mb-4 ${
               isDarkMode ? 'text-slate-100' : 'text-gray-900'
-            }`}>Data Management</h3>
+            }`}>{t('dataManagement')}</h3>
             <div className="grid grid-cols-1 gap-2 sm:gap-3">
               <button
                 onClick={handleExportClick}
                 className="w-full flex items-center justify-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <Download className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="font-medium text-sm sm:text-base">Export All Data</span>
+                <span className="font-medium text-sm sm:text-base">{t('exportAllData')}</span>
               </button>
 
               <button
@@ -324,7 +326,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full flex items-center justify-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <Upload className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="font-medium text-sm sm:text-base">Import Data</span>
+                <span className="font-medium text-sm sm:text-base">{t('importData')}</span>
               </button>
 
               <button
@@ -332,7 +334,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full flex items-center justify-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="font-medium text-sm sm:text-base">Clear All Data</span>
+                <span className="font-medium text-sm sm:text-base">{t('clearAllData')}</span>
               </button>
             </div>
           </div>
@@ -341,20 +343,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           <div>
             <h3 className={`text-lg font-semibold mb-4 ${
               isDarkMode ? 'text-slate-100' : 'text-gray-900'
-            }`}>About Agro Bro</h3>
+            }`}>{t('about')}</h3>
             <div className={`p-4 sm:p-6 rounded-xl ${
               isDarkMode ? 'bg-emerald-900/30 border border-emerald-700/50' : 'bg-emerald-50 border border-emerald-200'
             }`}>
               <p className={`text-sm mb-2 sm:mb-3 ${
                 isDarkMode ? 'text-emerald-300' : 'text-emerald-800'
               }`}>
-                <strong>Version:</strong> 1.0.0
+                <strong>{t('version')}:</strong> 1.0.0
               </p>
               <p className={`text-sm ${
                 isDarkMode ? 'text-emerald-400' : 'text-emerald-700'
               }`}>
-                Agro Bro is your AI-powered farming assistant, designed to help farmers with crop management, 
-                livestock care, weather planning, and agricultural best practices.
+                {t('aboutDesc')}
               </p>
             </div>
           </div>
@@ -372,14 +373,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'
             }`}
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             onClick={handleSave}
             className="flex items-center justify-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 text-sm sm:text-base"
           >
             <Save className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="font-medium">Save Changes</span>
+            <span className="font-medium">{t('saveChanges')}</span>
           </button>
         </div>
 

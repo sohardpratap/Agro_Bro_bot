@@ -1,5 +1,6 @@
 import React from 'react';
 import { Calculator, Stethoscope, Sprout } from 'lucide-react';
+import { translationService } from '../utils/translations';
 
 interface WelcomeScreenProps {
   onQuickAction: (question: string) => void;
@@ -16,25 +17,27 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onOpenKitchenGardenGuide,
   isDarkMode 
 }) => {
+  const t = translationService.t;
+  
   const mainOptions = [
     {
       icon: <Calculator className="h-8 w-8" />,
-      title: "Calculate Cost",
-      description: "Get detailed cost analysis for seeds, fertilizers, labor, and equipment",
+      title: t('calculateCost'),
+      description: t('calculateCostDesc'),
       color: 'blue',
       action: onOpenCostCalculator
     },
     {
       icon: <Stethoscope className="h-8 w-8" />,
-      title: "Identify Disease",
-      description: "Upload photos or describe symptoms for instant diagnosis",
+      title: t('identifyDisease'),
+      description: t('identifyDiseaseDesc'),
       color: 'red',
       action: onOpenDiseaseIdentifier
     },
     {
       icon: <Sprout className="h-8 w-8" />,
-      title: "Kitchen Garden Guide",
-      description: "Complete 0-100 guide for starting your home kitchen garden",
+      title: t('kitchenGarden'),
+      description: t('kitchenGardenDesc'),
       color: 'green',
       action: onOpenKitchenGardenGuide
     }
@@ -104,12 +107,12 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
               ? 'from-blue-400 via-purple-400 to-indigo-400' 
               : 'from-blue-600 via-purple-600 to-indigo-600'
           }`}>
-            Welcome to Agro Bro
+            {t('welcomeTitle')}
           </h1>
           <p className={`text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 px-2 ${
             isDarkMode ? 'text-slate-300' : 'text-gray-600'
           }`}>
-            Your AI-powered farming assistant. Choose an option below to get started.
+            {t('welcomeSubtitle')}
           </p>
         </div>
 
@@ -147,7 +150,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           <p className={`text-xs sm:text-sm ${
             isDarkMode ? 'text-emerald-400' : 'text-emerald-700'
           }`}>
-            Or simply type your farming question below to get instant expert advice.
+            {t('getStartedText')}
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sprout, Sun, CloudRain, Tractor, Bug, Wheat } from 'lucide-react';
+import { translationService } from '../utils/translations';
 
 interface QuickActionsProps {
   onQuickAction: (question: string) => void;
@@ -7,41 +8,77 @@ interface QuickActionsProps {
 }
 
 const QuickActions: React.FC<QuickActionsProps> = ({ onQuickAction, isDarkMode }) => {
+  const t = translationService.t;
+  
+  const getLocalizedQuestions = (language: string) => {
+    const questions: Record<string, Record<string, string>> = {
+      en: {
+        cropCare: 'Hey Agro Bro! I need some advice on taking care of my crops during the growing season. What should I focus on?',
+        weather: 'I\'m trying to plan around the weather for my farming operations. What should I be thinking about?',
+        irrigation: 'I want to make sure I\'m watering my crops right. What are the best irrigation practices you\'d recommend?',
+        pestControl: 'I\'m dealing with some pest issues and would love to handle them naturally if possible. Any suggestions?',
+        harvest: 'I\'m getting close to harvest time and want to make sure I get the timing right. When should I harvest?',
+        equipment: 'I\'m thinking about upgrading my farming equipment. What would you recommend I invest in?'
+      },
+      hi: {
+        cropCare: 'अरे एग्रो ब्रो! मुझे बढ़ते मौसम में अपनी फसलों की देखभाल के बारे में सलाह चाहिए। मुझे किस पर ध्यान देना चाहिए?',
+        weather: 'मैं अपने कृषि कार्यों के लिए मौसम के अनुसार योजना बनाने की कोशिश कर रहा हूं। मुझे क्या सोचना चाहिए?',
+        irrigation: 'मैं यह सुनिश्चित करना चाहता हूं कि मैं अपनी फसलों को सही तरीके से पानी दे रहा हूं। आप कौन सी सिंचाई प्रथाओं की सिफारिश करेंगे?',
+        pestControl: 'मैं कुछ कीट समस्याओं से निपट रहा हूं और यदि संभव हो तो उन्हें प्राकृतिक रूप से संभालना चाहूंगा। कोई सुझाव?',
+        harvest: 'मैं फसल कटाई के समय के करीब पहुंच रहा हूं और यह सुनिश्चित करना चाहता हूं कि मैं सही समय पकड़ूं। मुझे कब फसल काटनी चाहिए?',
+        equipment: 'मैं अपने कृषि उपकरणों को अपग्रेड करने के बारे में सोच रहा हूं। आप क्या सुझाएंगे कि मैं किसमें निवेश करूं?'
+      },
+      bn: {
+        cropCare: 'আরে এগ্রো ব্রো! বর্ধনশীল মৌসুমে আমার ফসলের যত্ন নেওয়ার বিষয়ে আমার পরামর্শ দরকার। আমার কী বিষয়ে মনোযোগ দেওয়া উচিত?',
+        weather: 'আমি আমার কৃষি কাজের জন্য আবহাওয়ার চারপাশে পরিকল্পনা করার চেষ্টা করছি। আমার কী ভাবা উচিত?',
+        irrigation: 'আমি নিশ্চিত করতে চাই যে আমি আমার ফসলে সঠিকভাবে পানি দিচ্ছি। আপনি কোন সেচ অনুশীলনের সুপারিশ করবেন?',
+        pestControl: 'আমি কিছু কীটপতঙ্গের সমস্যা মোকাবেলা করছি এবং সম্ভব হলে প্রাকৃতিকভাবে সেগুলি পরিচালনা করতে চাই। কোনো পরামর্শ?',
+        harvest: 'আমি ফসল কাটার সময়ের কাছাকাছি পৌঁছেছি এবং নিশ্চিত করতে চাই যে আমি সঠিক সময় পাই। আমার কখন ফসল কাটা উচিত?',
+        equipment: 'আমি আমার কৃষি সরঞ্জাম আপগ্রেড করার কথা ভাবছি। আপনি কী বিনিয়োগের সুপারিশ করবেন?'
+      }
+    };
+    
+    return questions[language] || questions['en'];
+  };
+  
+  const currentLanguage = translationService.getCurrentLanguage();
+  const localizedQuestions = getLocalizedQuestions(currentLanguage);
+  
   const quickActions = [
     {
       icon: <Sprout className="h-4 w-4" />,
-      label: 'Crop Care',
-      question: 'Hey Agro Bro! I need some advice on taking care of my crops during the growing season. What should I focus on?',
+      label: t('cropCare'),
+      question: localizedQuestions.cropCare,
       color: 'green'
     },
     {
       icon: <Sun className="h-4 w-4" />,
-      label: 'Weather',
-      question: 'I\'m trying to plan around the weather for my farming operations. What should I be thinking about?',
+      label: t('weather'),
+      question: localizedQuestions.weather,
       color: 'yellow'
     },
     {
       icon: <CloudRain className="h-4 w-4" />,
-      label: 'Irrigation',
-      question: 'I want to make sure I\'m watering my crops right. What are the best irrigation practices you\'d recommend?',
+      label: t('irrigation'),
+      question: localizedQuestions.irrigation,
       color: 'blue'
     },
     {
       icon: <Bug className="h-4 w-4" />,
-      label: 'Pest Control',
-      question: 'I\'m dealing with some pest issues and would love to handle them naturally if possible. Any suggestions?',
+      label: t('pestControl'),
+      question: localizedQuestions.pestControl,
       color: 'red'
     },
     {
       icon: <Wheat className="h-4 w-4" />,
-      label: 'Harvest',
-      question: 'I\'m getting close to harvest time and want to make sure I get the timing right. When should I harvest?',
+      label: t('harvest'),
+      question: localizedQuestions.harvest,
       color: 'amber'
     },
     {
       icon: <Tractor className="h-4 w-4" />,
-      label: 'Equipment',
-      question: 'I\'m thinking about upgrading my farming equipment. What would you recommend I invest in?',
+      label: t('equipment'),
+      question: localizedQuestions.equipment,
       color: 'purple'
     }
   ];

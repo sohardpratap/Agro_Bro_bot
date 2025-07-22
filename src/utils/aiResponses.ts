@@ -1,31 +1,46 @@
 // Comprehensive agriculture knowledge base for AI responses
 import { geminiService, geminiChatService } from '../services/geminiService';
+import { translationService } from './translations';
 
-export const getAIResponse = async (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium', conversationHistory: any[] = []): Promise<string> => {
+export const getAIResponse = async (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium', conversationHistory: any[] = [], language: string = 'en'): Promise<string> => {
   // Input validation and sanitization
   if (!userInput || typeof userInput !== 'string') {
-    return "Hey there! 😊 I didn't quite catch that. Could you ask me something about farming? I'm here to help with anything from crop care to livestock management!";
+    return getLocalizedErrorResponse("empty_input", language);
   }
   
   // Sanitize input
   const sanitizedInput = userInput.trim().slice(0, 1000);
   if (!sanitizedInput) {
-    return "I'm all ears! 🌱 What farming question can I help you with today? Whether it's about crops, animals, or anything agriculture-related, I'm here for you!";
+    return getLocalizedErrorResponse("empty_input", language);
   }
   
   // Use Gemini for ALL conversations now
   try {
-    const response = await geminiChatService.getChatResponse(sanitizedInput, conversationHistory);
+    const response = await geminiChatService.getChatResponse(sanitizedInput, conversationHistory, language);
     return response;
   } catch (error) {
     console.error('Gemini chat service error:', error);
     // Fallback to original logic only if Gemini fails
-    return getFallbackResponse(userInput, responseLength);
+    return getFallbackResponse(userInput, responseLength, language);
   }
 };
 
+// Localized error responses
+const getLocalizedErrorResponse = (type: string, language: string): string => {
+  const responses: Record<string, Record<string, string>> = {
+    empty_input: {
+      en: "Hey there! 😊 I didn't quite catch that. Could you ask me something about farming? I'm here to help with anything from crop care to livestock management!",
+      hi: "अरे भाई! 😊 मुझे वो समझ नहीं आया। क्या आप खेती के बारे में कुछ पूछ सकते हैं? मैं फसल की देखभाल से लेकर पशुपालन तक हर चीज़ में आपकी मदद करने के लिए यहां हूं!",
+      bn: "আরে ভাই! 😊 আমি ওটা ঠিক বুঝতে পারলাম না। আপনি কি কৃষি সম্পর্কে কিছু জিজ্ঞাসা করতে পারেন? ফসলের যত্ন থেকে পশুপালন পর্যন্ত সব কিছুতে আমি আপনার সাহায্য করার জন্য এখানে আছি!",
+      te: "అరే అన్నా! 😊 నాకు అది సరిగ్గా అర్థం కాలేదు. మీరు వ్యవసాయం గురించి ఏదైనా అడగగలరా? పంట సంరక్షణ నుండి పశుపోషణ వరకు అన్ని విషయాలలో మీకు సహాయం చేయడానికి నేను ఇక్కడ ఉన్నాను!",
+      ta: "அரே அண்ணா! 😊 எனக்கு அது சரியாக புரியவில்லை. நீங்கள் விவசாயம் பற்றி ஏதாவது கேட்கலாமா? பயிர் பராமரிப்பு முதல் கால்நடை வளர்ப்பு வரை எல்லாவற்றிலும் உங்களுக்கு உதவ நான் இங்கே இருக்கிறேன்!"
+    }
+  };
+  
+  return responses[type]?.[language] || responses[type]?.['en'] || responses['empty_input']['en'];
+};
 // Fallback function for when Gemini API fails
-const getFallbackResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium'): string => {
+const getFallbackResponse = (userInput: string, responseLength: 'short' | 'medium' | 'detailed' = 'medium', language: string = 'en'): string => {
   const input = userInput.toLowerCase();
   
   // Validate response length parameter
@@ -34,30 +49,123 @@ const getFallbackResponse = (userInput: string, responseLength: 'short' | 'mediu
   
   // Handle media uploads
   if (input.includes('image uploaded') || input.includes('photo captured')) {
-    const mediaResponses = [
-      "🔍 **Wow, great photo!** \n\nI love when farmers share images - it really helps me understand what's happening in your fields! 😊 From what I can see, I'm analyzing this for:\n\n• **Disease signs** - Those sneaky fungal, bacterial, or viral issues that can pop up\n• **Pest activity** - Any unwanted visitors munching on your crops\n• **Nutrient needs** - Is your plant getting all the food it needs?\n• **Growth patterns** - How's your crop developing?\n• **Environmental stress** - Weather, water, or soil challenges\n\nTell me what's got you concerned about this plant! I'm here to help you figure out the best next steps. What symptoms are you noticing? 🌱",
-      "📸 **Perfect timing on that photo!** \n\nI can tell you're keeping a close eye on your crops - that's what good farmers do! 👨‍🌾 Let me take a look at what we're dealing with here:\n\n✅ **Health check** - Overall plant condition\n✅ **Problem spotting** - Any issues that need attention\n✅ **Nutrition assessment** - Making sure your plants are well-fed\n✅ **Treatment options** - Both natural and conventional approaches\n\nWhat's your main concern with this plant? Are you seeing something that doesn't look quite right? I'm here to help you get to the bottom of it! 🕵️‍♂️",
-      "🌱 **Love the field documentation!** \n\nYou're doing exactly what I'd recommend - taking photos to track your crops! 📱 Here's what I'm looking for:\n\n🔬 **Early warning signs** - Catching problems before they spread\n🐛 **Pest detective work** - Identifying any troublemakers\n🧪 **Plant nutrition** - Making sure everything's balanced\n📊 **Growth tracking** - How things are progressing\n🌿 **Weed competition** - Any unwanted plants competing for resources\n\nWhat caught your attention in this photo? Sometimes our farmer instincts pick up on things before they become obvious problems. Let's figure this out together! 💪"
-    ];
+    const mediaResponses = getLocalizedMediaResponses(language);
     return mediaResponses[Math.floor(Math.random() * mediaResponses.length)];
   }
   
   if (input.includes('document uploaded')) {
-    return "📄 **Thanks for sharing that document!** \n\nI love when farmers bring me their paperwork - there's always so much valuable info in there! 📊 Whether it's:\n\n📊 **Soil test results** - Let's decode what your soil is telling us\n🌤️ **Weather reports** - Planning around Mother Nature\n📈 **Yield data** - Seeing how we can do even better next season\n💰 **Financial records** - Making sure farming pays the bills\n🔧 **Equipment info** - Keeping your machinery running smooth\n📋 **Compliance stuff** - Navigating all those regulations\n\nWhat kind of document did you share? I'm excited to dive in and help you make sense of it all! Sometimes these reports can feel overwhelming, but together we can turn that data into actionable insights for your farm. 🚜✨";
+    return getLocalizedDocumentResponse(language);
   }
   
   if (input.includes('voice message recorded')) {
-    return "🎤 **I heard you loud and clear!** \n\nI love getting voice messages - it's like having a real conversation! 😊 Voice is perfect when you're:\n\n🚜 **Out in the field** - No need to stop what you're doing\n⏰ **Dealing with urgent issues** - Quick questions, quick answers\n📱 **On the move** - Walking the farm, checking crops\n🗣️ **Explaining complex situations** - Sometimes it's easier to just talk it out\n🌾 **Multitasking** - Keep working while we chat\n\nFrom what I caught in your message, it sounds like you're asking about: *[This would be the actual transcription in a real system]*\n\nLet me help you tackle this! What's the situation you're dealing with? 🤔";
+    return getLocalizedVoiceResponse(language);
   }
   
   // Crop-related responses
   if (input.includes('crop') || input.includes('plant') || input.includes('grow')) {
-    const cropResponses = {
+    const cropResponses = getLocalizedCropResponses(language, safeResponseLength);
+    return cropResponses[Math.floor(Math.random() * cropResponses.length)];
+  }
+  
+  // Return general fallback response
+  return getLocalizedGeneralResponse(language, safeResponseLength);
+};
+
+// Localized response functions
+const getLocalizedMediaResponses = (language: string): string[] => {
+  const responses: Record<string, string[]> = {
+    en: [
+      "🔍 **Wow, great photo!** \n\nI love when farmers share images - it really helps me understand what's happening in your fields! 😊 From what I can see, I'm analyzing this for:\n\n• **Disease signs** - Those sneaky fungal, bacterial, or viral issues that can pop up\n• **Pest activity** - Any unwanted visitors munching on your crops\n• **Nutrient needs** - Is your plant getting all the food it needs?\n• **Growth patterns** - How's your crop developing?\n• **Environmental stress** - Weather, water, or soil challenges\n\nTell me what's got you concerned about this plant! I'm here to help you figure out the best next steps. What symptoms are you noticing? 🌱"
+    ],
+    hi: [
+      "🔍 **वाह, बेहतरीन फोटो!** \n\nमुझे खुशी होती है जब किसान अपनी तस्वीरें साझा करते हैं - इससे मुझे समझने में मदद मिलती है कि आपके खेतों में क्या हो रहा है! 😊 जो मैं देख रहा हूं, उसके आधार पर मैं इसका विश्लेषण कर रहा हूं:\n\n• **बीमारी के संकेत** - वे चालाक फंगल, बैक्टीरियल या वायरल समस्याएं जो हो सकती हैं\n• **कीट गतिविधि** - कोई अवांछित मेहमान जो आपकी फसलों को खा रहे हैं\n• **पोषक तत्वों की जरूरत** - क्या आपके पौधे को सभी जरूरी भोजन मिल रहा है?\n• **विकास पैटर्न** - आपकी फसल कैसे विकसित हो रही है\n• **पर्यावरणीय तनाव** - मौसम, पानी या मिट्टी की चुनौतियां\n\nबताइए कि इस पौधे के बारे में आपको क्या चिंता है! मैं यहां हूं आपको सबसे अच्छे अगले कदम तय करने में मदद करने के लिए। आप कौन से लक्षण देख रहे हैं? 🌱"
+    ],
+    bn: [
+      "🔍 **বাহ, দুর্দান্ত ছবি!** \n\nআমি খুশি হই যখন কৃষকরা ছবি শেয়ার করেন - এটা আমাকে বুঝতে সাহায্য করে আপনার ক্ষেতে কী ঘটছে! 😊 আমি যা দেখছি, তার ভিত্তিতে আমি এটা বিশ্লেষণ করছি:\n\n• **রোগের লক্ষণ** - সেই ধূর্ত ছত্রাক, ব্যাকটেরিয়া বা ভাইরাল সমস্যা যা হতে পারে\n• **কীটপতঙ্গের কার্যকলাপ** - কোনো অবাঞ্ছিত দর্শনার্থী যারা আপনার ফসল খাচ্ছে\n• **পুষ্টির প্রয়োজন** - আপনার গাছ কি সব প্রয়োজনীয় খাবার পাচ্ছে?\n• **বৃদ্ধির ধরন** - আপনার ফসল কেমন বিকশিত হচ্ছে\n• **পরিবেশগত চাপ** - আবহাওয়া, পানি বা মাটির চ্যালেঞ্জ\n\nবলুন তো এই গাছ নিয়ে আপনার কী চিন্তা! আমি এখানে আছি আপনাকে সেরা পরবর্তী পদক্ষেপ নির্ধারণে সাহায্য করতে। আপনি কী লক্ষণ দেখছেন? 🌱"
+    ]
+  };
+  
+  return responses[language] || responses['en'];
+};
+
+const getLocalizedDocumentResponse = (language: string): string => {
+  const responses: Record<string, string> = {
+    en: "📄 **Thanks for sharing that document!** \n\nI love when farmers bring me their paperwork - there's always so much valuable info in there! 📊 Whether it's:\n\n📊 **Soil test results** - Let's decode what your soil is telling us\n🌤️ **Weather reports** - Planning around Mother Nature\n📈 **Yield data** - Seeing how we can do even better next season\n💰 **Financial records** - Making sure farming pays the bills\n🔧 **Equipment info** - Keeping your machinery running smooth\n📋 **Compliance stuff** - Navigating all those regulations\n\nWhat kind of document did you share? I'm excited to dive in and help you make sense of it all! Sometimes these reports can feel overwhelming, but together we can turn that data into actionable insights for your farm. 🚜✨",
+    hi: "📄 **उस दस्तावेज़ को साझा करने के लिए धन्यवाद!** \n\nमुझे खुशी होती है जब किसान अपने कागजात लेकर आते हैं - उसमें हमेशा बहुत कीमती जानकारी होती है! 📊 चाहे वो हो:\n\n📊 **मिट्टी परीक्षण परिणाम** - आइए समझते हैं कि आपकी मिट्टी क्या कह रही है\n🌤️ **मौसम रिपोर्ट** - प्रकृति के अनुसार योजना बनाना\n📈 **उत्पादन डेटा** - देखते हैं कि अगले सीजन में कैसे और बेहतर कर सकते हैं\n💰 **वित्तीय रिकॉर्ड** - यह सुनिश्चित करना कि खेती से पैसा आए\n🔧 **उपकरण की जानकारी** - आपकी मशीनरी को सुचारू रूप से चलाना\n📋 **अनुपालन की चीजें** - सभी नियमों को समझना\n\nआपने किस तरह का दस्तावेज़ साझा किया है? मैं उत्साहित हूं इसमें गहराई से जाने और आपको इसे समझने में मदद करने के लिए! कभी-कभी ये रिपोर्ट्स भारी लग सकती हैं, लेकिन मिलकर हम इस डेटा को आपके खेत के लिए कार्यशील अंतर्दृष्टि में बदल सकते हैं। 🚜✨",
+    bn: "📄 **সেই ডকুমেন্ট শেয়ার করার জন্য ধন্যবাদ!** \n\nআমি খুশি হই যখন কৃষকরা তাদের কাগজপত্র নিয়ে আসেন - সেখানে সবসময় অনেক মূল্যবান তথ্য থাকে! 📊 সেটা যাই হোক:\n\n📊 **মাটি পরীক্ষার ফলাফল** - আসুন বুঝি আপনার মাটি কী বলছে\n🌤️ **আবহাওয়া রিপোর্ট** - প্রকৃতির সাথে তাল মিলিয়ে পরিকল্পনা\n📈 **ফলন ডেটা** - দেখি পরের মৌসুমে কীভাবে আরও ভাল করতে পারি\n💰 **আর্থিক রেকর্ড** - নিশ্চিত করা যে কৃষি থেকে আয় হয়\n🔧 **যন্ত্রপাতির তথ্য** - আপনার মেশিনারি মসৃণভাবে চালানো\n📋 **নিয়মকানুনের বিষয়** - সব নিয়ম বোঝা\n\nআপনি কী ধরনের ডকুমেন্ট শেয়ার করেছেন? আমি উৎসাহিত এতে গভীরে যেতে এবং আপনাকে সব বুঝতে সাহায্য করতে! কখনও কখনও এই রিপোর্টগুলো ভারী মনে হতে পারে, কিন্তু একসাথে আমরা এই ডেটাকে আপনার খামারের জন্য কার্যকর অন্তর্দৃষ্টিতে রূপান্তরিত করতে পারি। 🚜✨"
+  };
+  
+  return responses[language] || responses['en'];
+};
+
+const getLocalizedVoiceResponse = (language: string): string => {
+  const responses: Record<string, string> = {
+    en: "🎤 **I heard you loud and clear!** \n\nI love getting voice messages - it's like having a real conversation! 😊 Voice is perfect when you're:\n\n🚜 **Out in the field** - No need to stop what you're doing\n⏰ **Dealing with urgent issues** - Quick questions, quick answers\n📱 **On the move** - Walking the farm, checking crops\n🗣️ **Explaining complex situations** - Sometimes it's easier to just talk it out\n🌾 **Multitasking** - Keep working while we chat\n\nFrom what I caught in your message, it sounds like you're asking about: *[This would be the actual transcription in a real system]*\n\nLet me help you tackle this! What's the situation you're dealing with? 🤔",
+    hi: "🎤 **मैंने आपको साफ और स्पष्ट सुना!** \n\nमुझे वॉइस मैसेज मिलना पसंद है - यह एक वास्तविक बातचीत की तरह है! 😊 आवाज़ तब परफेक्ट है जब आप:\n\n🚜 **खेत में हों** - जो कर रहे हैं उसे रोकने की जरूरत नहीं\n⏰ **तत्काल समस्याओं से निपट रहे हों** - त्वरित सवाल, त्वरित जवाब\n📱 **चलते-फिरते हों** - खेत में घूमते हुए, फसलों की जांच करते हुए\n🗣️ **जटिल स्थितियों को समझाते हुए** - कभी-कभी बस बात करना आसान होता है\n🌾 **मल्टीटास्किंग** - चैट करते हुए काम जारी रखें\n\nआपके संदेश से जो मैंने समझा, लगता है आप पूछ रहे हैं: *[यह वास्तविक सिस्टम में वास्तविक ट्रांसक्रिप्शन होगा]*\n\nआइए मैं इससे निपटने में आपकी मदद करूं! आप किस स्थिति से निपट रहे हैं? 🤔",
+    bn: "🎤 **আমি আপনাকে পরিষ্কার এবং স্পষ্ট শুনেছি!** \n\nআমি ভয়েস মেসেজ পেতে ভালোবাসি - এটা একটা সত্যিকারের কথোপকথনের মতো! 😊 ভয়েস পারফেক্ট যখন আপনি:\n\n🚜 **ক্ষেতে থাকেন** - যা করছেন তা বন্ধ করার দরকার নেই\n⏰ **জরুরি সমস্যা নিয়ে কাজ করছেন** - দ্রুত প্রশ্ন, দ্রুত উত্তর\n📱 **চলাফেরা করছেন** - খামারে হাঁটছেন, ফসল পরীক্ষা করছেন\n🗣️ **জটিল পরিস্থিতি ব্যাখ্যা করছেন** - কখনও কখনও শুধু কথা বলাই সহজ\n🌾 **মাল্টিটাস্কিং** - চ্যাট করার সময় কাজ চালিয়ে যান\n\nআপনার বার্তা থেকে যা বুঝলাম, মনে হচ্ছে আপনি জিজ্ঞাসা করছেন: *[এটি একটি প্রকৃত সিস্টেমে প্রকৃত ট্রান্সক্রিপশন হবে]*\n\nআসুন আমি এটি মোকাবেলায় আপনাকে সাহায্য করি! আপনি কোন পরিস্থিতির সাথে মোকাবেলা করছেন? 🤔"
+  };
+  
+  return responses[language] || responses['en'];
+};
+
+const getLocalizedCropResponses = (language: string, responseLength: string): string[] => {
+  const responses: Record<string, Record<string, string[]>> = {
+    en: {
       short: [
         "🌱 **Here's the deal with crops**: Think of it like raising kids - they need good soil (like a solid foundation), consistent water (not too much, not too little!), and balanced nutrition. Crop rotation is your secret weapon for keeping soil happy and pests guessing! 😊",
         "🌾 **Smart crop choices**: Pick varieties that love your local weather and soil - it's like matchmaking! 💕 I always tell farmers to scout their fields weekly during growing season. Catching problems early saves headaches later!",
         "💧 **Water wisdom**: Consistency is key! Drip irrigation is like giving your plants a steady sip instead of a big gulp. Mulch is your best friend - keeps moisture in and weeds out. Your plants will thank you! 🙏"
-      ],
+      ]
+    },
+    hi: {
+      short: [
+        "🌱 **फसलों की बात यह है**: इसे बच्चे पालने की तरह समझिए - उन्हें अच्छी मिट्टी (मजबूत नींव की तरह), लगातार पानी (न ज्यादा, न कम!), और संतुलित पोषण चाहिए। फसल चक्र आपका गुप्त हथियार है मिट्टी को खुश रखने और कीटों को भ्रम में डालने के लिए! 😊",
+        "🌾 **स्मार्ट फसल चुनाव**: ऐसी किस्में चुनें जो आपके स्थानीय मौसम और मिट्टी से प्यार करती हों - यह मैचमेकिंग की तरह है! 💕 मैं हमेशा किसानों से कहता हूं कि बढ़ते मौसम में साप्ताहिक रूप से अपने खेतों की जांच करें। समस्याओं को जल्दी पकड़ना बाद में सिरदर्द बचाता है!",
+        "💧 **पानी की बुद्धिमत्ता**: निरंतरता मुख्य है! ड्रिप सिंचाई आपके पौधों को बड़े घूंट के बजाय लगातार घूंट देने जैसी है। मल्च आपका सबसे अच्छा दोस्त है - नमी अंदर रखता है और खरपतवार बाहर। आपके पौधे आपको धन्यवाद देंगे! 🙏"
+      ]
+    },
+    bn: {
+      short: [
+        "🌱 **ফসলের ব্যাপারটা এই**: এটাকে বাচ্চা পালনের মতো ভাবুন - তাদের ভালো মাটি (শক্ত ভিত্তির মতো), নিয়মিত পানি (বেশি নয়, কম নয়!), এবং সুষম পুষ্টি দরকার। ফসল আবর্তন আপনার গোপন অস্ত্র মাটিকে খুশি রাখতে এবং কীটপতঙ্গকে বিভ্রান্ত করতে! 😊",
+        "🌾 **স্মার্ট ফসল নির্বাচন**: এমন জাত বেছে নিন যা আপনার স্থানীয় আবহাওয়া এবং মাটিকে ভালোবাসে - এটা ম্যাচমেকিংয়ের মতো! 💕 আমি সবসময় কৃষকদের বলি বর্ধনশীল মৌসুমে সাপ্তাহিক তাদের ক্ষেত পরিদর্শন করতে। সমস্যা তাড়াতাড়ি ধরা পরে মাথাব্যথা বাঁচায়!",
+        "💧 **পানির প্রজ্ঞা**: ধারাবাহিকতাই মূল কথা! ড্রিপ সেচ আপনার গাছগুলোকে বড় চুমুকের বদলে ধীরে ধীরে চুমুক দেওয়ার মতো। মালচ আপনার সবচেয়ে ভালো বন্ধু - আর্দ্রতা ভিতরে রাখে এবং আগাছা বাইরে। আপনার গাছগুলো আপনাকে ধন্যবাদ দেবে! 🙏"
+      ]
+    }
+  };
+  
+  const languageResponses = responses[language] || responses['en'];
+  return languageResponses[responseLength] || languageResponses['short'] || responses['en']['short'];
+};
+
+const getLocalizedGeneralResponse = (language: string, responseLength: string): string => {
+  const responses: Record<string, Record<string, string[]>> = {
+    en: {
+      short: [
+        "Plan carefully, keep records, and stay connected with extension services.",
+        "Join local farming groups for knowledge sharing and cost savings.",
+        "Research markets and consider direct sales opportunities."
+      ]
+    },
+    hi: {
+      short: [
+        "सावधानी से योजना बनाएं, रिकॉर्ड रखें, और विस्तार सेवाओं से जुड़े रहें।",
+        "ज्ञान साझाकरण और लागत बचत के लिए स्थानीय कृषि समूहों में शामिल हों।",
+        "बाजारों पर शोध करें और प्रत्यक्ष बिक्री के अवसरों पर विचार करें।"
+      ]
+    },
+    bn: {
+      short: [
+        "সাবধানে পরিকল্পনা করুন, রেকর্ড রাখুন, এবং সম্প্রসারণ সেবার সাথে যুক্ত থাকুন।",
+        "জ্ঞান ভাগাভাগি এবং খরচ সাশ্রয়ের জন্য স্থানীয় কৃষি গ্রুপে যোগ দিন।",
+        "বাজার গবেষণা করুন এবং সরাসরি বিক্রয়ের সুযোগ বিবেচনা করুন।"
+      ]
+    }
+  };
+  
+  const languageResponses = responses[language] || responses['en'];
+  const responseArray = languageResponses[responseLength] || languageResponses['short'] || responses['en']['short'];
+  return responseArray[Math.floor(Math.random() * responseArray.length)];
+};
       medium: [
         "🌱 **Let's talk crop success!** \n\nYou know, after helping thousands of farmers, I've learned that great crops come down to a few key things:\n\n• **Soil prep** - Get that pH between 6.0-7.0 (your plants will love you for it!)\n• **Water game** - Consistent moisture is better than feast or famine\n• **Feeding time** - Balanced nutrition based on what your soil test says\n• **Rotation magic** - Keep those pests guessing and soil healthy\n\nWhat crops are you thinking about? I'd love to give you some specific tips! 🤔",
         "🌾 **Choosing the right crops is like dating** - you want a good match! 😄\n\nHere's what I always tell farmers to consider:\n• **Your local climate** - Work with Mother Nature, not against her\n• **Soil personality** - Sandy, clay, loam - they all have preferences\n• **Market reality** - What's selling well in your area?\n• **Water situation** - Be honest about your irrigation setup\n\nCorn, wheat, soybeans, vegetables - there are so many great options! What's your farm situation like? I can help you pick winners! 🏆",

@@ -696,10 +696,10 @@ const ChatBot: React.FC = () => {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <div className={`backdrop-blur-sm border-b px-3 py-3 sm:px-4 sm:py-4 transition-all duration-300 ${
+        <div className={`backdrop-blur-xl border-b px-3 py-3 sm:px-4 sm:py-4 transition-all duration-300 ${
           isDarkMode 
-            ? 'bg-slate-800/80 border-slate-700 shadow-lg' 
-            : 'bg-white/80 border-gray-200 shadow-sm'
+            ? 'bg-slate-900/90 border-slate-700/50 shadow-2xl' 
+            : 'bg-white/90 border-slate-200/50 shadow-xl'
         }`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
@@ -713,21 +713,21 @@ const ChatBot: React.FC = () => {
               >
                 <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
-              <div className="bg-gradient-to-br from-emerald-500 to-green-600 p-1.5 sm:p-2.5 rounded-xl shadow-lg flex-shrink-0">
+              <div className="bg-gradient-to-br from-blue-500 via-purple-500 to-indigo-600 p-1.5 sm:p-2.5 rounded-2xl shadow-xl flex-shrink-0 animate-pulse">
                 <Leaf className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className={`text-xl sm:text-2xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
                   isDarkMode 
-                    ? 'from-emerald-400 to-green-400' 
-                    : 'from-emerald-600 to-green-600'
+                    ? 'from-blue-400 via-purple-400 to-indigo-400' 
+                    : 'from-blue-600 via-purple-600 to-indigo-600'
                 } hidden sm:block`}>
                   Agro Bro
                 </h1>
                 <h1 className={`text-lg sm:text-xl font-bold bg-gradient-to-r bg-clip-text text-transparent ${
                   isDarkMode 
-                    ? 'from-emerald-400 to-green-400' 
-                    : 'from-emerald-600 to-green-600'
+                    ? 'from-blue-400 via-purple-400 to-indigo-400' 
+                    : 'from-blue-600 via-purple-600 to-indigo-600'
                 } sm:hidden`}>
                   Agro Bro
                 </h1>
@@ -768,10 +768,10 @@ const ChatBot: React.FC = () => {
 
         {/* Chat Messages */}
         {currentConversationId && messages.length > 0 ? (
-          <div className={`flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-3 sm:space-y-4 transition-all duration-300 ${
+          <div className={`flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6 transition-all duration-300 ${
             isDarkMode 
               ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900' 
-              : 'bg-gradient-to-br from-gray-50 via-white to-gray-50'
+              : 'bg-gradient-to-br from-slate-50 via-white to-blue-50'
           }`}>
             {messages.map((message) => (
               <MessageBubble 
@@ -805,10 +805,10 @@ const ChatBot: React.FC = () => {
         )}
 
         {/* Input Area */}
-        <div className={`backdrop-blur-sm border-t p-3 sm:p-4 transition-all duration-300 ${
+        <div className={`backdrop-blur-xl border-t p-3 sm:p-4 transition-all duration-300 ${
           isDarkMode 
-            ? 'bg-slate-800/80 border-slate-700' 
-            : 'bg-white/80 border-gray-200'
+            ? 'bg-slate-900/90 border-slate-700/50' 
+            : 'bg-white/90 border-slate-200/50'
         }`}>
           {showMediaUpload && (
             <MediaUpload
@@ -825,14 +825,14 @@ const ChatBot: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowMediaUpload(!showMediaUpload)}
-                className={`flex-1 px-4 py-3 rounded-xl transition-all duration-200 ${
+                className={`flex-1 px-4 py-3 rounded-2xl transition-all duration-200 hover:scale-105 ${
                   showMediaUpload
                     ? isDarkMode
-                      ? 'bg-emerald-900 text-emerald-300 shadow-lg'
-                      : 'bg-emerald-100 text-emerald-700 shadow-md'
+                      ? 'bg-blue-900/50 text-blue-300 shadow-xl border border-blue-700/50'
+                      : 'bg-blue-100 text-blue-700 shadow-lg border border-blue-200'
                     : isDarkMode
-                      ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                      ? 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50 hover:text-white backdrop-blur-sm'
+                      : 'bg-slate-100/50 text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 backdrop-blur-sm'
                 }`}
               >
                 <Paperclip className="h-5 w-5 mx-auto" />
@@ -842,12 +842,12 @@ const ChatBot: React.FC = () => {
               <button
                 type="button"
                 onClick={isRecording ? stopRecording : startRecording}
-                className={`flex-1 px-4 py-3 rounded-xl transition-all duration-200 ${
+                className={`flex-1 px-4 py-3 rounded-2xl transition-all duration-200 hover:scale-105 ${
                   isRecording 
-                    ? 'bg-red-500 text-white hover:bg-red-600 shadow-lg animate-pulse' 
+                    ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600 shadow-xl animate-pulse' 
                     : isDarkMode
-                      ? 'bg-blue-900 text-blue-300 hover:bg-blue-800 hover:text-blue-200'
-                      : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:text-blue-700'
+                      ? 'bg-gradient-to-r from-purple-900/50 to-blue-900/50 text-purple-300 hover:from-purple-800/50 hover:to-blue-800/50 backdrop-blur-sm border border-purple-700/50'
+                      : 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-600 hover:from-purple-200 hover:to-blue-200 border border-purple-200'
                 }`}
               >
                 {isRecording ? <MicOff className="h-5 w-5 mx-auto" /> : <Mic className="h-5 w-5 mx-auto" />}
@@ -860,14 +860,14 @@ const ChatBot: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowMediaUpload(!showMediaUpload)}
-                className={`px-4 py-3 rounded-xl transition-all duration-200 ${
+                className={`px-4 py-3 rounded-2xl transition-all duration-200 hover:scale-105 ${
                   showMediaUpload
                     ? isDarkMode
-                      ? 'bg-emerald-900 text-emerald-300 shadow-lg'
-                      : 'bg-emerald-100 text-emerald-700 shadow-md'
+                      ? 'bg-blue-900/50 text-blue-300 shadow-xl border border-blue-700/50'
+                      : 'bg-blue-100 text-blue-700 shadow-lg border border-blue-200'
                     : isDarkMode
-                      ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                      ? 'bg-slate-700/50 text-slate-300 hover:bg-slate-600/50 hover:text-white backdrop-blur-sm'
+                      : 'bg-slate-100/50 text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 backdrop-blur-sm'
                 }`}
               >
                 <Paperclip className="h-5 w-5" />
@@ -877,12 +877,12 @@ const ChatBot: React.FC = () => {
               <button
                 type="button"
                 onClick={isRecording ? stopRecording : startRecording}
-                className={`px-4 py-3 rounded-xl transition-all duration-200 ${
+                className={`px-4 py-3 rounded-2xl transition-all duration-200 hover:scale-105 ${
                   isRecording 
-                    ? 'bg-red-500 text-white hover:bg-red-600 shadow-lg animate-pulse' 
+                    ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600 shadow-xl animate-pulse' 
                     : isDarkMode
-                      ? 'bg-blue-900 text-blue-300 hover:bg-blue-800 hover:text-blue-200'
-                      : 'bg-blue-100 text-blue-600 hover:bg-blue-200 hover:text-blue-700'
+                      ? 'bg-gradient-to-r from-purple-900/50 to-blue-900/50 text-purple-300 hover:from-purple-800/50 hover:to-blue-800/50 backdrop-blur-sm border border-purple-700/50'
+                      : 'bg-gradient-to-r from-purple-100 to-blue-100 text-purple-600 hover:from-purple-200 hover:to-blue-200 border border-purple-200'
                 }`}
               >
                 {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -896,17 +896,17 @@ const ChatBot: React.FC = () => {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={isRecording ? "Recording..." : "Ask me anything about farming..."}
-                className={`flex-1 px-4 sm:px-6 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base ${
+                className={`flex-1 px-4 sm:px-6 py-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base backdrop-blur-sm ${
                   isDarkMode
-                    ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-400 shadow-inner'
-                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500 shadow-sm'
+                    ? 'bg-slate-800/50 border-slate-600/50 text-white placeholder-slate-400 shadow-xl'
+                    : 'bg-white/50 border-slate-200/50 text-slate-900 placeholder-slate-500 shadow-lg'
                 }`}
                 disabled={isRecording}
               />
               <button
                 type="submit"
                 disabled={!inputValue.trim() || isTyping || isRecording}
-                className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 sm:px-6 py-3 rounded-xl hover:from-emerald-600 hover:to-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none flex-shrink-0"
+                className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white px-4 sm:px-6 py-3 rounded-2xl hover:from-blue-600 hover:via-purple-600 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105 disabled:transform-none flex-shrink-0"
               >
                 <Send className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>

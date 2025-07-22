@@ -65,10 +65,10 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         {/* Hero Section */}
         <div className="text-center mb-8 sm:mb-12">
           <div className="flex justify-center mb-4 sm:mb-6">
-            <div className={`relative overflow-hidden rounded-2xl shadow-2xl border-2 transition-all duration-300 hover:shadow-3xl ${
+            <div className={`relative overflow-hidden rounded-3xl shadow-2xl border-2 transition-all duration-300 hover:shadow-3xl hover:scale-105 ${
               isDarkMode 
-                ? 'bg-gradient-to-br from-slate-800 to-slate-700 border-slate-600' 
-                : 'bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200'
+                ? 'bg-gradient-to-br from-slate-800 via-slate-700 to-slate-800 border-slate-600/50 backdrop-blur-sm' 
+                : 'bg-gradient-to-br from-blue-50 via-white to-indigo-100 border-blue-200/50 backdrop-blur-sm'
             }`}>
               <div className="px-4 py-3 sm:px-8 sm:py-6">
                 <div className={`text-xs font-semibold mb-1 sm:mb-2 ${
@@ -88,8 +88,8 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 </p>
                 <button className={`px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium rounded-lg transition-all duration-200 ${
                   isDarkMode
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                    ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 shadow-lg'
+                    : 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 shadow-lg'
                 }`}>
                   Shop Now
                 </button>
@@ -101,8 +101,8 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           </div>
           <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 sm:mb-4 bg-gradient-to-r bg-clip-text text-transparent ${
             isDarkMode 
-              ? 'from-emerald-400 to-green-400' 
-              : 'from-emerald-600 to-green-600'
+              ? 'from-blue-400 via-purple-400 to-indigo-400' 
+              : 'from-blue-600 via-purple-600 to-indigo-600'
           }`}>
             Welcome to Agro Bro
           </h1>
@@ -119,7 +119,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             <button
               key={index}
               onClick={option.action}
-              className={`p-4 sm:p-6 lg:p-8 rounded-2xl border text-center transition-all duration-200 hover:scale-105 hover:shadow-xl ${
+              className={`p-4 sm:p-6 lg:p-8 rounded-3xl border text-center transition-all duration-300 hover:scale-105 hover:shadow-2xl backdrop-blur-sm ${
                 getColorClasses(option.color)
               }`}
             >
@@ -139,10 +139,10 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         </div>
 
         {/* Getting Started */}
-        <div className={`text-center p-4 sm:p-6 rounded-2xl border ${
+        <div className={`text-center p-4 sm:p-6 rounded-3xl border backdrop-blur-sm ${
           isDarkMode 
-            ? 'bg-emerald-900/30 border-emerald-700/50' 
-            : 'bg-emerald-50 border-emerald-200'
+            ? 'bg-blue-900/30 border-blue-700/50 shadow-xl' 
+            : 'bg-blue-50/50 border-blue-200/50 shadow-lg'
         }`}>
           <p className={`text-xs sm:text-sm ${
             isDarkMode ? 'text-emerald-400' : 'text-emerald-700'

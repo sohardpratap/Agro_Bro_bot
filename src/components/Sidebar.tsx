@@ -103,14 +103,14 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   if (isCollapsed) {
     return (
-      <div className={`w-12 sm:w-16 border-r flex flex-col items-center py-3 sm:py-4 space-y-3 sm:space-y-4 transition-all duration-300 ${
+      <div className={`w-12 sm:w-16 border-r flex flex-col items-center py-3 sm:py-4 space-y-3 sm:space-y-4 transition-all duration-300 backdrop-blur-xl ${
         isDarkMode 
-          ? 'bg-slate-800 border-slate-700 shadow-xl' 
-          : 'bg-white border-gray-200 shadow-lg'
+          ? 'bg-slate-900/90 border-slate-700/50 shadow-2xl' 
+          : 'bg-white/90 border-slate-200/50 shadow-xl'
       }`}>
         <button
           onClick={onNewConversation}
-          className="p-2 sm:p-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+          className="p-2 sm:p-3 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white rounded-2xl hover:from-blue-600 hover:via-purple-600 hover:to-indigo-700 transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105"
           title="New Conversation"
         >
           <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -142,10 +142,10 @@ const Sidebar: React.FC<SidebarProps> = ({
   }
 
   return (
-    <div className={`w-full sm:w-80 lg:w-80 border-r flex flex-col h-full transition-all duration-300 ${
+    <div className={`w-full sm:w-80 lg:w-80 border-r flex flex-col h-full transition-all duration-300 backdrop-blur-xl ${
       isDarkMode 
-        ? 'bg-slate-800 border-slate-700 shadow-xl' 
-        : 'bg-white border-gray-200 shadow-lg'
+        ? 'bg-slate-900/90 border-slate-700/50 shadow-2xl' 
+        : 'bg-white/90 border-slate-200/50 shadow-xl'
     }`}>
       {/* Header */}
       <div className={`p-3 sm:p-4 border-b ${
@@ -154,8 +154,8 @@ const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <h2 className={`text-lg font-semibold bg-gradient-to-r bg-clip-text text-transparent ${
             isDarkMode 
-              ? 'from-emerald-400 to-green-400' 
-              : 'from-emerald-600 to-green-600'
+              ? 'from-blue-400 via-purple-400 to-indigo-400' 
+              : 'from-blue-600 via-purple-600 to-indigo-600'
           }`}>
             Conversations
           </h2>
@@ -173,7 +173,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         
         <button
           onClick={onNewConversation}
-          className="w-full flex items-center justify-center sm:justify-start space-x-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl hover:from-emerald-600 hover:to-green-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+          className="w-full flex items-center justify-center sm:justify-start space-x-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white rounded-2xl hover:from-blue-600 hover:via-purple-600 hover:to-indigo-700 transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105"
         >
           <Plus className="h-4 w-4 flex-shrink-0" />
           <span className="font-medium text-sm sm:text-base">New Conversation</span>
@@ -247,11 +247,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                 className={`group relative p-3 sm:p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                   currentConversationId === conversation.id
                     ? isDarkMode
-                      ? 'bg-gradient-to-r from-emerald-900/50 to-green-900/50 border border-emerald-700/50 shadow-lg'
-                      : 'bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 shadow-md'
+                      ? 'bg-gradient-to-r from-blue-900/50 via-purple-900/50 to-indigo-900/50 border border-blue-700/50 shadow-xl backdrop-blur-sm'
+                      : 'bg-gradient-to-r from-blue-50 via-purple-50 to-indigo-50 border border-blue-200/50 shadow-lg backdrop-blur-sm'
                     : isDarkMode
-                      ? 'hover:bg-slate-700/50 hover:shadow-lg'
-                      : 'hover:bg-gray-50 hover:shadow-md'
+                      ? 'hover:bg-slate-700/50 hover:shadow-xl backdrop-blur-sm'
+                      : 'hover:bg-slate-50/50 hover:shadow-lg backdrop-blur-sm'
                 }`}
                 onClick={() => onSelectConversation(conversation.id)}
               >

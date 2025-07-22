@@ -31,10 +31,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       <div className={`flex max-w-full sm:max-w-2xl lg:max-w-4xl ${isAI ? 'flex-row' : 'flex-row-reverse'}`}>
         {/* Avatar */}
         <div className={`flex-shrink-0 ${isAI ? 'mr-2 sm:mr-3' : 'ml-2 sm:ml-3'}`}>
-          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-lg ${
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center shadow-xl backdrop-blur-sm ${
             isAI 
-              ? 'bg-gradient-to-br from-emerald-500 to-green-600' 
-              : 'bg-gradient-to-br from-blue-500 to-indigo-600'
+              ? 'bg-gradient-to-br from-blue-500 via-purple-500 to-indigo-600 animate-pulse' 
+              : 'bg-gradient-to-br from-slate-600 to-slate-700'
           }`}>
             {isAI ? (
               <Bot className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
@@ -45,12 +45,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         </div>
 
         {/* Message Content */}
-        <div className={`px-3 py-3 sm:px-6 sm:py-4 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-200 min-w-0 flex-1 ${
+        <div className={`px-3 py-3 sm:px-6 sm:py-4 rounded-3xl shadow-xl backdrop-blur-sm transition-all duration-200 min-w-0 flex-1 border ${
           isAI 
             ? isDarkMode
-              ? 'bg-slate-700/80 border border-slate-600/50 text-slate-100'
-              : 'bg-white/90 border border-gray-200/50 text-gray-800 shadow-md'
-            : 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
+              ? 'bg-slate-800/80 border-slate-600/50 text-slate-100 shadow-2xl'
+              : 'bg-white/90 border-slate-200/30 text-slate-800 shadow-lg'
+            : 'bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 text-white shadow-2xl border-blue-400/30'
         }`}>
           <MessageActions
             message={message}
